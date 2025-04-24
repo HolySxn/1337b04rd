@@ -12,5 +12,5 @@ type SessionRepo interface {
 
 type SessionService interface {
     GetSession(ctx context.Context, sessionID string) (*domain.Session, error)
-	CreateSession(ctx context.Context) (*domain.Session, error)
+	CreateSession(ctx context.Context) (string, error)
 }

@@ -6,4 +6,3 @@ type Session struct {
 	AvatarID int
 }
 
-type SessionKey string

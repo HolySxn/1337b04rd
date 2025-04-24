@@ -40,7 +40,7 @@ func main() {
 	sessionRepo := pgAdapter.NewPG(deps.Postgres, deps.Logger)
 	sessionService := service.NewSessionService(sessionRepo, deps.Logger)
 
-	srv := httpServer.NewServer(deps.Logger, sessionService)
+	srv := httpServer.NewServer(deps.Logger, cfg.Secret, sessionService)
 
 	run(ctx, cfg, srv)
 }
