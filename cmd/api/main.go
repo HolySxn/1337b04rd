@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	httpServer "imgBoard/internal/adapter/handler/http"
+	pgAdapter "imgBoard/internal/adapter/repository/postgres"
 	"imgBoard/internal/config"
+	"imgBoard/internal/core/service"
 	"log/slog"
 	"net/http"
 	"os"
@@ -16,7 +18,7 @@ func main() {
 	ctx := context.Background()
 
 	cfg := config.GetConfig()
-	dep, err := config.NewDependencies(
+	deps, err := config.NewDependencies(
 		ctx,
 		config.WithPosgres(
 			cfg.Postgres.User,
@@ -33,17 +35,21 @@ func main() {
 		return
 	}
 
-	defer dep.Close()
+	defer deps.Close()
 
-	run(ctx, cfg)
+	sessionRepo := pgAdapter.NewPG(deps.Postgres, deps.Logger)
+	sessionService := service.NewSessionService(sessionRepo, deps.Logger)
+
+	srv := httpServer.NewServer(deps.Logger, sessionService)
+
+	run(ctx, cfg, srv)
 }
 
-func run(ctx context.Context, cfg *config.Config) {
+func run(ctx context.Context, cfg *config.Config, srv http.Handler) {
 	ctx, cancel := signal.NotifyContext(ctx, os.Interrupt)
 	defer cancel()
 
 	addr := ":" + cfg.Port
-	srv := httpServer.NewServer()
 
 	httpServer := &http.Server{
 		Addr:    addr,
@@ -61,7 +67,7 @@ func run(ctx context.Context, cfg *config.Config) {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		<- ctx.Done()
+		<-ctx.Done()
 		shutdownCtx := context.Background()
 		shutdownCtx, cancel := context.WithTimeout(shutdownCtx, 10*time.Second)
 		defer cancel()

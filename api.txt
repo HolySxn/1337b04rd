@@ -1,0 +1,9 @@
+GET / - get main page can redirect to /posts
+
+POST /posts - create post
+GET /posts  - view all posts
+? GET /posts/archive  - view all posts that are archived
+GET /posts/{id}  - view a post and its comments
+
+POST /posts/{id}/comments - add a comment to a post
+? POST /posts/{id}/comments/{id} -  reply on comment

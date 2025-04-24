@@ -8,49 +8,34 @@ type (
 	}
 
 	Postgres struct {
-		User string 
-		Pass string 
-		Host string 
-		Port string 
-		Name string 
-	} 
+		User string
+		Pass string
+		Host string
+		Port string
+		Name string
+	}
 
 	Config struct {
-		Postgres Postgres 
+		Postgres Postgres
 		S3       S3
-		LogLvl   string 
-		Port     string 
+		LogLvl   string
+		Port     string
 	}
 )
 
 func GetConfig() *Config {
-	cfg := DefaultConfig()
+	cfg := &Config{}
 
 	cfg.Postgres.User = getEnv("DB_USER", "postgres")
 	cfg.Postgres.Pass = getEnv("DB_PASS", "postgres")
 	cfg.Postgres.Host = getEnv("DB_HOST", "localhost")
 	cfg.Postgres.Port = getEnv("DB_PORT", "5432")
 	cfg.Postgres.Name = getEnv("DB_NAME", "imgBoard")
-	cfg.LogLvl = getEnv("LOG_LVL", "prod")
+	cfg.LogLvl = getEnv("LOG_LVL", "dev")
 	cfg.Port = getEnv("PORT", "8080")
 	// Add S3 configuration if needed
 
 	return cfg
-}
-
-func DefaultConfig() *Config {
-	return &Config{
-		Postgres: Postgres{
-			User: "postgres",
-			Pass: "postgres",
-			Host: "localhost",
-			Port: "5432",
-			Name: "imgBoard",
-		},
-		S3:     S3{},
-		LogLvl: "prod",
-		Port:   "8080",
-	}
 }
 
 func getEnv(key, defaultValue string) string {

@@ -53,7 +53,7 @@ func WithPosgres(
 	dbName string,
 ) Option {
 	return func(ctx context.Context, d *Dependencies) error {
-		format := "postgresql://%s:%s@%s:%s/%s"
+		format := "postgresql://%s:%s@%s:%s/%s?sslmode=disable"
 		connString := fmt.Sprintf(format, login, password, host, port, dbName)
 
 		pool, err := pgxpool.New(ctx, connString)

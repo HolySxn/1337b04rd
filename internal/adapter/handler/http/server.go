@@ -1,13 +1,22 @@
 package httpServer
 
-import "net/http"
+import (
+	"imgBoard/internal/adapter/handler/http/middleware"
+	"imgBoard/internal/port"
+	"log/slog"
+	"net/http"
+)
 
-func NewServer() http.Handler {
+func NewServer(
+	logger *slog.Logger,
+	sessionSrv port.SessionService,
+) http.Handler {
 	mux := http.NewServeMux()
 	addRoutes(mux)
 
 	var handler http.Handler = mux
-	// handler = someMiddleware(handler)
+	sessionHandler := middleware.SessionHandler(logger, sessionSrv)
+	handler = sessionHandler(handler)
 
 	return handler
 }
