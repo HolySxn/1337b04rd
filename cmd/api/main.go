@@ -38,7 +38,8 @@ func main() {
 	defer deps.Close()
 
 	sessionRepo := pgAdapter.NewPG(deps.Postgres, deps.Logger)
-	sessionService := service.NewSessionService(sessionRepo, deps.Logger)
+	
+	sessionService := service.NewSessionService(deps.Logger, sessionRepo, )
 
 	srv := httpServer.NewServer(deps.Logger, cfg.Secret, sessionService)
 

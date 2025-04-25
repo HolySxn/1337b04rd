@@ -8,19 +8,21 @@ import (
 )
 
 type SessionService struct {
-	repo   port.SessionRepo
-	logger *slog.Logger
+	repo         port.SessionRepo
+	rickandmorty port.RickAndMortyService
+	logger       *slog.Logger
 }
 
-func NewSessionService(s port.SessionRepo, logger *slog.Logger) *SessionService {
+func NewSessionService(logger *slog.Logger, s port.SessionRepo, rickandmorty port.RickAndMortyService) *SessionService {
 	return &SessionService{
-		repo: s,
+		repo:   s,
 		logger: logger,
+		rickandmorty: rickandmorty,
 	}
 }
 
 func (s *SessionService) CreateSession(ctx context.Context) (string, error) {
-	// request name and image from api
+	s.rickandmorty.GetCharacter(ctx, id)
 
 	s.logger.Debug("Creating new session",
 		"id", "kldjfklsjf_33er",
@@ -29,7 +31,7 @@ func (s *SessionService) CreateSession(ctx context.Context) (string, error) {
 
 	session := domain.Session{
 		Name:     "Rick",
-		AvatarID: 1,
+		AvatarID: "1",
 	}
 
 	id, err := s.repo.AddSession(ctx, session)
@@ -53,5 +55,5 @@ func (s *SessionService) GetSession(ctx context.Context, sessionID string) (*dom
 	}
 
 	s.logger.Info("Session retrieved")
-	return &session, nil
+	return session, nil
 }
