@@ -43,7 +43,9 @@ func main() {
 	characterPicker := service.NewCharacterPicker(826)
 	sessionService := service.NewSessionService(deps.Logger, sessionRepo, rickAndMortyService, characterPicker)
 
-	srv := httpServer.NewServer(deps.Logger, cfg.Secret, sessionService)
+	board := httpServer.NewBoardHandler(deps.Logger, sessionService)
+
+	srv := httpServer.NewServer(deps.Logger, cfg.Secret, board)
 
 	run(ctx, cfg, srv)
 }

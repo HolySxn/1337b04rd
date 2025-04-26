@@ -24,7 +24,7 @@ func NewPG(db *pgxpool.Pool, logger *slog.Logger) *SessionPG {
 func (r *SessionPG) GetSession(ctx context.Context, id string) (*domain.Session, error) {
 	r.logger.Debug("Getting session from database", "session_id", id)
 
-	query := "select name, avatar_id from sessions where id = $1"
+	query := "select * from sessions where id = $1"
 
 	session, err := postgresql.GetOne[domain.Session](ctx, r.db, query, id)
 	if err != nil {
@@ -41,7 +41,7 @@ func (r *SessionPG) AddSession(ctx context.Context, session domain.Session) (str
 		"name", session.Name,
 		"avatar_url", session.AvatarURL)
 
-	query := "insert into sessions (name, avatar_id) values ($1, $2) returning id"
+	query := "insert into sessions (name, avatar_url) values ($1, $2) returning id"
 
 	var id string
 	err := r.db.QueryRow(ctx, query, session.Name, session.AvatarURL).Scan(&id)

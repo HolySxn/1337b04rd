@@ -3,24 +3,30 @@
 <html>
 <head>
     <title>{{.Post.Title}} (Archived)</title>
-    <style>
-        .comment {
-            border: 1px solid #ccc;
-            padding: 10px;
-            margin: 10px 0;
-        }
-        .comment img.avatar {
-            width: 50px;
-            vertical-align: middle;
-        }
-        .comment-content {
-            display: inline-block;
-            vertical-align: middle;
-            margin-left: 10px;
-        }
-    </style>
+    <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
+    <!-- Top Navigation Bar with User Info -->
+    <div class="top-navbar">
+        <div class="site-brand">
+            <a href="/" style="color: white; text-decoration: none;">1337b04rd</a>
+        </div>
+        
+        <div class="user-info">
+            <!-- If user is logged in -->
+            {{.User}}
+                <img src="{{.User.AvatarURL}}" alt="User Avatar" class="user-avatar">
+                <span class="user-name">{{.User.Username}}</span>
+                <div class="dropdown">
+                    <span>▼</span>
+                    <div class="dropdown-content">
+                        <a href="/profile">Profile</a>
+                        <a href="/settings">Settings</a>
+                    </div>
+                </div>
+            {{end}}
+        </div>
+    </div>
 <a href="/archive">Back to Archive</a>
 <h1>{{.Post.Title}} (Archived)</h1>
 <p>{{.Post.Content}}</p>

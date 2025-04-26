@@ -2,7 +2,6 @@ package httpServer
 
 import (
 	"imgBoard/internal/adapter/handler/http/middleware"
-	"imgBoard/internal/port"
 	"log/slog"
 	"net/http"
 )
@@ -10,13 +9,14 @@ import (
 func NewServer(
 	logger *slog.Logger,
 	secret string,
-	sessionSrv port.SessionService,
+	boardHandler *BoardHandler,
 ) http.Handler {
 	mux := http.NewServeMux()
-	addRoutes(mux)
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))))
+	addRoutes(mux, boardHandler)
 
 	var handler http.Handler = mux
-	sessionHandler := middleware.SessionHandler(logger, sessionSrv, secret)
+	sessionHandler := middleware.SessionHandler(logger, boardHandler.SessionService, secret)
 	handler = sessionHandler(handler)
 
 	return handler

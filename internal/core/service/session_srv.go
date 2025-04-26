@@ -35,16 +35,13 @@ func (s *SessionService) CreateSession(ctx context.Context) (string, error) {
 	charID := s.characterPicker.GetNextID()
 	character, err := s.rickandmorty.GetCharacter(ctx, charID)
 	slog.Debug("Getting character", "character", character)
-	
+
 	if err != nil {
 		s.logger.Error("Failed to get character", "error", err)
 		return "", err
 	}
 
-	s.logger.Debug("Creating new session",
-		"id", "kldjfklsjf_33er",
-		"name", "Rick",
-		"avatar_id", 1)
+	s.logger.Debug("Creating new session")
 
 	session := domain.Session{
 		Name:     character.Name,

@@ -14,7 +14,7 @@ type CharacterPickerImpl struct {
 
 func NewCharacterPicker(maxID int) *CharacterPickerImpl {
 	ids := make([]int, maxID)
-	for i := 1; i <= maxID; i++ {
+	for i := 0; i < maxID; i++ {
 		ids[i] = i + 1
 	}
 	rand.Shuffle(maxID, func(i int, j int) {

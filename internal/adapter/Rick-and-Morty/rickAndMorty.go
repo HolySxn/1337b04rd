@@ -2,6 +2,7 @@ package rickandmorty
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"imgBoard/internal/core/domain"
@@ -16,11 +17,19 @@ type Character struct {
 
 type RickAndMortyService struct {
 	logger *slog.Logger
+	client *http.Client
 }
 
 func NewRickAndMortyService(logger *slog.Logger) *RickAndMortyService {
+	customClient := &http.Client{
+		Transport: &http.Transport{
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, // Skip TLS verification
+		},
+	}
+
 	return &RickAndMortyService{
 		logger: logger,
+		client: customClient,
 	}
 }
 
@@ -29,7 +38,7 @@ func (s *RickAndMortyService) GetCharacter(ctx context.Context, characterID int)
 	s.logger.Info("Fetching character", "characterID", characterID, "url", url)
 
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := s.client.Do(req)
 	if err != nil {
 		s.logger.Error("Failed to fetch character", "characterID", characterID, "error", err)
 		return nil, fmt.Errorf("failed to fetch character: %w", err)

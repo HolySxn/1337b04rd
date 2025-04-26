@@ -14,8 +14,8 @@ FROM debian:bookworm-slim
 WORKDIR /app
 
 COPY --from=builder /app/1337b04rd .
-
-COPY --from=builder /app/templates ./templates
+COPY --from=builder /app/web/templates ./web/templates
+COPY --from=builder /app/web/static ./web/static
 
 EXPOSE 8080
 
