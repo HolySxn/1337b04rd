@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	rickandmorty "imgBoard/internal/adapter/Rick-and-Morty"
 	httpServer "imgBoard/internal/adapter/handler/http"
 	pgAdapter "imgBoard/internal/adapter/repository/postgres"
 	"imgBoard/internal/config"
@@ -38,8 +39,9 @@ func main() {
 	defer deps.Close()
 
 	sessionRepo := pgAdapter.NewPG(deps.Postgres, deps.Logger)
-	
-	sessionService := service.NewSessionService(deps.Logger, sessionRepo, )
+	rickAndMortyService := rickandmorty.NewRickAndMortyService(deps.Logger)
+	characterPicker := service.NewCharacterPicker(826)
+	sessionService := service.NewSessionService(deps.Logger, sessionRepo, rickAndMortyService, characterPicker)
 
 	srv := httpServer.NewServer(deps.Logger, cfg.Secret, sessionService)
 

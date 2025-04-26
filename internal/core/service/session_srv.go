@@ -8,21 +8,38 @@ import (
 )
 
 type SessionService struct {
-	repo         port.SessionRepo
-	rickandmorty port.RickAndMortyService
-	logger       *slog.Logger
+	repo            port.SessionRepo
+	rickandmorty    port.RickAndMortyService
+	characterPicker CharacterPicker
+	logger          *slog.Logger
 }
 
-func NewSessionService(logger *slog.Logger, s port.SessionRepo, rickandmorty port.RickAndMortyService) *SessionService {
+type CharacterPicker interface {
+	GetNextID() int
+}
+
+func NewSessionService(
+	logger *slog.Logger,
+	s port.SessionRepo,
+	rickandmorty port.RickAndMortyService,
+	characterPicker CharacterPicker) *SessionService {
 	return &SessionService{
-		repo:   s,
-		logger: logger,
-		rickandmorty: rickandmorty,
+		repo:            s,
+		logger:          logger,
+		rickandmorty:    rickandmorty,
+		characterPicker: characterPicker,
 	}
 }
 
 func (s *SessionService) CreateSession(ctx context.Context) (string, error) {
-	s.rickandmorty.GetCharacter(ctx, id)
+	charID := s.characterPicker.GetNextID()
+	character, err := s.rickandmorty.GetCharacter(ctx, charID)
+	slog.Debug("Getting character", "character", character)
+	
+	if err != nil {
+		s.logger.Error("Failed to get character", "error", err)
+		return "", err
+	}
 
 	s.logger.Debug("Creating new session",
 		"id", "kldjfklsjf_33er",
@@ -30,18 +47,18 @@ func (s *SessionService) CreateSession(ctx context.Context) (string, error) {
 		"avatar_id", 1)
 
 	session := domain.Session{
-		Name:     "Rick",
-		AvatarID: "1",
+		Name:     character.Name,
+		AvatarURL: character.Avatar,
 	}
 
-	id, err := s.repo.AddSession(ctx, session)
+	sessionID, err := s.repo.AddSession(ctx, session)
 	if err != nil {
 		s.logger.Error("Failed to create session", "error", err)
 		return "", err
 	}
 
 	s.logger.Info("Session created")
-	return id, nil
+	return sessionID, nil
 }
 
 func (s *SessionService) GetSession(ctx context.Context, sessionID string) (*domain.Session, error) {

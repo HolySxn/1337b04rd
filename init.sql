@@ -1,5 +1,5 @@
 create table sessions (
     id uuid primary key default gen_random_uuid(),
     name varchar(150) not null,
-    avatar_id int not null
+    avatar_id text not null
 );

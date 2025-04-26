@@ -16,5 +16,5 @@ type SessionService interface {
 }
 
 type RickAndMortyService interface {
-	GetCharacter(ctx context.Context, id int) (domain.Character, error)
+	GetCharacter(ctx context.Context, id int) (*domain.Character, error)
 }

@@ -3,7 +3,7 @@ package domain
 type Session struct {
 	ID       string
 	Name     string
-	AvatarID string
+	AvatarURL string
 }
 
 type Character struct {

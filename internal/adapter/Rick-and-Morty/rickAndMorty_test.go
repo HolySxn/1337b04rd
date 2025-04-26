@@ -2,12 +2,15 @@ package rickandmorty
 
 import (
 	"context"
+	"log/slog"
+	"os"
 	"testing"
 )
 
 func TestGetCahracter(t *testing.T) {
 	ctx := context.Background()
-	rickAndMortyService := NewRickAndMortyService()
+	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug}))
+	rickAndMortyService := NewRickAndMortyService(logger)
 
 	id := 1
 	character, err := rickAndMortyService.GetCharacter(ctx, id)

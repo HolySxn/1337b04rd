@@ -39,12 +39,12 @@ func (r *SessionPG) GetSession(ctx context.Context, id string) (*domain.Session,
 func (r *SessionPG) AddSession(ctx context.Context, session domain.Session) (string, error) {
 	r.logger.Debug("Creating session in database",
 		"name", session.Name,
-		"avatar_id", session.AvatarID)
+		"avatar_url", session.AvatarURL)
 
 	query := "insert into sessions (name, avatar_id) values ($1, $2) returning id"
 
 	var id string
-	err := r.db.QueryRow(ctx, query, session.Name, session.AvatarID).Scan(&id)
+	err := r.db.QueryRow(ctx, query, session.Name, session.AvatarURL).Scan(&id)
 	if err != nil {
 		r.logger.Error("Failed to create session", "error", err)
 		return "", err
