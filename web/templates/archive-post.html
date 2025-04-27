@@ -14,9 +14,9 @@
         
         <div class="user-info">
             <!-- If user is logged in -->
-            {{.User}}
+            {{if .User}}
                 <img src="{{.User.AvatarURL}}" alt="User Avatar" class="user-avatar">
-                <span class="user-name">{{.User.Username}}</span>
+                <span class="user-name">{{.User.Name}}</span>
                 <div class="dropdown">
                     <span>▼</span>
                     <div class="dropdown-content">
