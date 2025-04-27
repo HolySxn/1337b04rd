@@ -35,8 +35,8 @@
     <h1>Catalog</h1>
     <nav>
         <!-- Navigation links -->
-        [<a href="create-post.html">Create Post</a>] |
-        [<a href="archive.html">Archive</a>]
+        [<a href="posts/create">Create Post</a>] |
+        [<a href="posts/archive">Archive</a>]
     </nav>
 </header>
 <main>
@@ -44,7 +44,7 @@
         <ul class="list">
             {{range .Posts}}
             <li class="post">
-                <a href="/post/{{.ID}}">
+                <a href="/posts/{{.ID}}">
                     <img src="{{.Image}}" alt="Post image">
                     <h2>{{.Title}}</h2>
                 </a>

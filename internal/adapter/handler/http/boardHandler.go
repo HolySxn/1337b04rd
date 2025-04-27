@@ -2,6 +2,7 @@ package httpServer
 
 import (
 	"imgBoard/internal/adapter/handler/http/middleware"
+	"imgBoard/internal/core/domain"
 	"imgBoard/internal/port"
 	"log/slog"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 type BoardHandler struct {
 	logger         *slog.Logger
 	SessionService port.SessionService
+	PostService    port.PostService
 }
 
 type ErrorPage struct {
@@ -18,30 +20,37 @@ type ErrorPage struct {
 	Message string
 }
 
-type Post struct {
-	ID    int
-	Title string
-	Image string
-}
-
 type PageData struct {
-	User  User
-	Posts []Post
+	User  *domain.Session
+	Posts []domain.Post
 }
 
-type User struct {
-	Name      string
-	AvatarURL string
-}
+func parseError(w http.ResponseWriter, page ErrorPage) {
+	tmpl, err := template.ParseFiles("web/templates/error.html")
+	if err != nil {
+		http.Error(w, "Error loading page", http.StatusInternalServerError)
+		return
+	}
 
-func NewBoardHandler(logger *slog.Logger, sessionService port.SessionService) *BoardHandler {
-	return &BoardHandler{
-		logger:         logger,
-		SessionService: sessionService,
+	err = tmpl.Execute(w, page)
+	if err != nil {
+		http.Error(w, "Error rendering template", http.StatusInternalServerError)
+		return
 	}
 }
 
-func (b *BoardHandler) CatalogHandler(w http.ResponseWriter, r *http.Request) {
+func NewBoardHandler(
+	logger *slog.Logger,
+	sessionService port.SessionService,
+	postService port.PostService) *BoardHandler {
+	return &BoardHandler{
+		logger:         logger,
+		SessionService: sessionService,
+		PostService:    postService,
+	}
+}
+
+func (b *BoardHandler) PostsHandler(w http.ResponseWriter, r *http.Request) {
 	session, err := b.SessionService.GetSession(r.Context(), r.Context().Value(middleware.SessionIDKey).(string))
 	if err != nil {
 		b.logger.Error("Failed to get session", "error", err)
@@ -52,19 +61,19 @@ func (b *BoardHandler) CatalogHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts := []Post{
-		{ID: 1, Title: "First Post", Image: "https://example.com/image1.jpg"},
-		{ID: 2, Title: "Second Post", Image: "https://example.com/image2.jpg"},
-	}
-
-	user := User{
-		Name:      session.Name,
-		AvatarURL: session.AvatarURL,
+	posts, err := b.PostService.GetAllUnarchivedPosts(r.Context())
+	if err != nil {
+		b.logger.Error("Failed to get posts", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Failed to get posts",
+		})
+		return
 	}
 
 	pageData := PageData{
 		Posts: posts,
-		User:  user,
+		User:  session,
 	}
 
 	tmpl, err := template.ParseFiles("web/templates/catalog.html")
@@ -88,16 +97,85 @@ func (b *BoardHandler) CatalogHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func parseError(w http.ResponseWriter, page ErrorPage) {
-	tmpl, err := template.ParseFiles("web/templates/error.html")
+func (b *BoardHandler) ArchivedPostsHandler(w http.ResponseWriter, r *http.Request) {
+	session, err := b.SessionService.GetSession(r.Context(), r.Context().Value(middleware.SessionIDKey).(string))
 	if err != nil {
-		http.Error(w, "Error loading page", http.StatusInternalServerError)
+		b.logger.Error("Failed to get session", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Failed to get user data",
+		})
 		return
 	}
 
-	err = tmpl.Execute(w, page)
+	posts, err := b.PostService.GetAllArchivedPosts(r.Context())
 	if err != nil {
-		http.Error(w, "Error rendering template", http.StatusInternalServerError)
+		b.logger.Error("Failed to get posts", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Failed to get posts",
+		})
+		return
+	}
+
+	pageData := PageData{
+		User:  session,
+		Posts: posts,
+	}
+
+	tmpl, err := template.ParseFiles("web/templates/archive.html")
+	if err != nil {
+		b.logger.Debug("Error loading template", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Error loading template",
+		})
+		return
+	}
+
+	err = tmpl.Execute(w, pageData)
+	if err != nil {
+		b.logger.Debug("Error rendering template", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Error rendering template",
+		})
+		return
+	}
+}
+
+func (b *BoardHandler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
+	session, err := b.SessionService.GetSession(r.Context(), r.Context().Value(middleware.SessionIDKey).(string))
+	if err != nil {
+		b.logger.Error("Failed to get session", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Failed to get user data",
+		})
+		return
+	}
+
+	tmpl, err := template.ParseFiles("web/templates/create-post.html")
+	if err != nil {
+		b.logger.Debug("Error loading template", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Error loading template",
+		})
+		return
+	}
+
+	pageData := PageData{
+		User: session,
+	}
+
+	err = tmpl.Execute(w, pageData)
+	if err != nil {
+		b.logger.Debug("Error rendering template", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Error rendering template",
+		})
 		return
 	}
 }

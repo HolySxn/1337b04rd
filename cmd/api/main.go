@@ -43,7 +43,10 @@ func main() {
 	characterPicker := service.NewCharacterPicker(826)
 	sessionService := service.NewSessionService(deps.Logger, sessionRepo, rickAndMortyService, characterPicker)
 
-	board := httpServer.NewBoardHandler(deps.Logger, sessionService)
+	postRepo := pgAdapter.NewPostPG(deps.Postgres, deps.Logger)
+	postService := service.NewPostService(deps.Logger, postRepo)
+
+	board := httpServer.NewBoardHandler(deps.Logger, sessionService, postService)
 
 	srv := httpServer.NewServer(deps.Logger, cfg.Secret, board)
 

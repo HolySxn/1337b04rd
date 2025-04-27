@@ -6,77 +6,34 @@
     <title>Post Page</title>
     <link rel="stylesheet" href="/static/styles.css">
 </head>
-<div class="top-navbar">
-    <div class="site-brand">
-        <a href="/" style="color: white; text-decoration: none;">1337b04rd</a>
-    </div>
-    
-    <div class="user-info">
-        <!-- If user is logged in -->
-        {{if .User}}
-            <img src="{{.User.AvatarURL}}" alt="User Avatar" class="user-avatar">
-            <span class="user-name">{{.User.Name}}</span>
-            <div class="dropdown">
-                <span>▼</span>
-                <div class="dropdown-content">
-                    <a href="/profile">Profile</a>
-                    <a href="/settings">Settings</a>
-                </div>
-            </div>
-        {{end}}
-    </div>
-</div>
-</div>
-<header>
-    <h1>Thread Title</h1>
-</header>
-<main>
-    <!-- Main Post -->
-    <div class="post">
-        <div class="header">
-<!--            <img src="{{.UserAvatar}}" alt="no pic" width="30px" height="30px">-->
-            <img src="https://rickandmortyapi.com/api/character/avatar/1.jpeg" alt="no pic" width="50px" height="50px">
-            <b>{{.UserName}}</b>
-            {{.DataTime}}
-            {{.PostID}}
+<body>
+    <div class="top-navbar">
+        <div class="site-brand">
+            <a href="/" style="color: white; text-decoration: none;">1337b04rd</a>
         </div>
-        <div class="content">
-            <a href="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png">
-                <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png" alt="no pic">
-            </a>
-            <div class="text">
-                <h3>{{.Title}}</h3>
-                {{.Content}}
-            </div>
-        </div>
-
-    </div>
-    <!-- Comments Section -->
-    <div class="comments">
-        <h2>Comments</h2>
-    <ul class="comment-list">
-        {{range .Comments}}
-        <li class="comment">
-            <div class="header">
-                <!--            <img src="{{.UserAvatar}}" alt="no pic" width="30px" height="30px">-->
-                <img src="{{.AvaterLink}}" alt="no pic" width="50px" height="50px">
-                <b>{{.UserName}}</b>
-                {{.DataTime}}
-                {{.CommentID}}
-            </div>
-            <div class="content">
-                <a href="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png">
-                    <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png" alt="no pic"  width="100px" height="100px">
-                </a>
-                <div class="text">
-                    {{.Content}}
+        
+        <div class="user-info">
+            <!-- If user is logged in -->
+            {{if .User}}
+                <img src="{{.User.AvatarURL}}" alt="User Avatar" class="user-avatar">
+                <span class="user-name">{{.User.Name}}</span>
+                <div class="dropdown">
+                    <span>▼</span>
+                    <div class="dropdown-content">
+                        <a href="/profile">Profile</a>
+                        <a href="/settings">Settings</a>
+                    </div>
                 </div>
-            </div>
-        </li>
-        {{end}}
-        <li class="comment">
+            {{end}}
+        </div>
+    </div>
+    <header>
+        <h1>Thread Title</h1>
+    </header>
+    <main>
+        <!-- Main Post -->
+        <div class="post">
             <div class="header">
-                <!--            <img src="{{.UserAvatar}}" alt="no pic" width="30px" height="30px">-->
                 <img src="https://rickandmortyapi.com/api/character/avatar/1.jpeg" alt="no pic" width="50px" height="50px">
                 <b>{{.UserName}}</b>
                 {{.DataTime}}
@@ -84,33 +41,123 @@
             </div>
             <div class="content">
                 <a href="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png">
-                    <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png" alt="no pic"  width="100px" height="100px">
+                    <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png" alt="no pic">
                 </a>
                 <div class="text">
+                    <h3>{{.Title}}</h3>
                     {{.Content}}
                 </div>
             </div>
-        </li>
-    </ul>
-        <!-- Comment Example -->
+        </div>
+        
+        <!-- Comments Section -->
+        <div class="comments">
+            <h2>Comments</h2>
+            <ul class="comment-list">
+                {{range .Comments}}
+                    {{if eq .ParentID 0}}
+                    <li class="comment parent-comment">
+                        <div class="header">
+                            <img src="{{.AvaterLink}}" alt="no pic" width="50px" height="50px">
+                            <b>{{.UserName}}</b>
+                            {{.DataTime}}
+                            <span class="comment-id">{{.CommentID}}</span>
+                        </div>
+                        <div class="content">
+                            {{if .ImageURL}}
+                            <a href="{{.ImageURL}}">
+                                <img src="{{.ImageURL}}" alt="comment image">
+                            </a>
+                            {{end}}
+                            <div class="text">
+                                {{.Content}}
+                            </div>
+                        </div>
+                        <div class="comment-actions">
+                            <button class="reply-btn" data-comment-id="{{.CommentID}}">Reply</button>
+                        </div>
+                        
+                        <!-- Child comments -->
+                        <ul class="child-comments">
+                            {{range $.Comments}}
+                                {{if eq .ParentID $.CommentID}}
+                                <li class="comment child-comment">
+                                    <div class="header">
+                                        <img src="{{.AvaterLink}}" alt="no pic" width="40px" height="40px">
+                                        <b>{{.UserName}}</b>
+                                        {{.DataTime}}
+                                        <span class="comment-id">{{.CommentID}}</span>
+                                    </div>
+                                    <div class="content">
+                                        {{if .ImageURL}}
+                                        <a href="{{.ImageURL}}">
+                                            <img src="{{.ImageURL}}" alt="comment image">
+                                        </a>
+                                        {{end}}
+                                        <div class="text">
+                                            {{.Content}}
+                                        </div>
+                                    </div>
+                                    <div class="comment-actions">
+                                        <button class="reply-btn" data-comment-id="{{.CommentID}}">Reply</button>
+                                    </div>
+                                </li>
+                                {{end}}
+                            {{end}}
+                        </ul>
+                        
+                        <!-- Reply form (hidden by default) -->
+                        <div class="reply-form" id="reply-form-{{.CommentID}}" style="display: none;">
+                            <form action="/submit-comment" method="POST">
+                                <input type="hidden" name="parent_id" value="{{.CommentID}}">
+                                <input type="hidden" name="post_id" value="{{$.PostID}}">
+                                <textarea name="comment" placeholder="Write your reply here..."></textarea>
+                                <div class="form-row">
+                                    <input name="file" type="file">
+                                    <input type="submit" value="Reply">
+                                </div>
+                            </form>
+                        </div>
+                    </li>
+                    {{end}}
+                {{end}}
+            </ul>
+        </div>
 
-    </div>
-
-    <!-- Add a Comment Section -->
-    <div class="add-comment">
-        <h3>Add a Comment</h3>
-        <form action="/submit-comment" method="POST">
-            <textarea name="comment" placeholder="Write your comment here..."></textarea>
-            <tr>
-                <td>File</td>
-                <td>
+        <!-- Add a Comment Section -->
+        <div class="add-comment">
+            <h3>Add a Comment</h3>
+            <form action="/submit-comment" method="POST">
+                <input type="hidden" name="post_id" value="{{.PostID}}">
+                <input type="hidden" name="parent_id" value="0">
+                <textarea name="comment" placeholder="Write your comment here..."></textarea>
+                <div class="form-row">
                     <input name="file" type="file">
-                </td>
-            </tr>
-            <br>
-            <input type="submit" value="Submit">
-        </form>
-    </div>
-</main>
+                    <input type="submit" value="Submit">
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // Show/hide reply forms when reply button is clicked
+        document.addEventListener('DOMContentLoaded', function() {
+            const replyButtons = document.querySelectorAll('.reply-btn');
+            
+            replyButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const commentId = this.getAttribute('data-comment-id');
+                    const replyForm = document.getElementById('reply-form-' + commentId);
+                    
+                    // Toggle visibility
+                    if (replyForm.style.display === 'none') {
+                        replyForm.style.display = 'block';
+                    } else {
+                        replyForm.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 </html>
