@@ -51,7 +51,7 @@ func (r *PostPG) GetAllArchivedPosts(ctx context.Context) ([]domain.Post, error)
 	return posts, nil
 }
 
-func (r *PostPG) GetPost(ctx context.Context, id int) (*domain.Post, error) {
+func (r *PostPG) GetPost(ctx context.Context, id string) (*domain.Post, error) {
 	r.logger.Debug("Getting post from database", "post_id", id)
 
 	query := "SELECT * FROM posts WHERE id = $1"

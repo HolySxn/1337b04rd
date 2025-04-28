@@ -67,3 +67,17 @@ func (s *PostService) GetAllArchivedPosts(ctx context.Context) ([]domain.Post, e
 	s.logger.Info("All archived posts retrieved", "post_count", len(posts))
 	return posts, nil
 }
+
+func (s *PostService) GetPost(ctx context.Context, id string) (*domain.Post, error) {
+	s.logger.Debug("Getting post", "post_id", id)
+
+	post, err := s.repo.GetPost(ctx, id)
+	if err != nil {
+		s.logger.Error("Failed to get post", "error", err)
+		return nil, err
+	}
+
+	s.logger.Info("Post retrieved", "post_id", id)
+	return post, nil
+}
+

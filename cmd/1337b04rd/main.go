@@ -3,7 +3,8 @@ package main
 import (
 	"context"
 	rickandmorty "imgBoard/internal/adapter/Rick-and-Morty"
-	httpServer "imgBoard/internal/adapter/handler/http"
+	httpServer "imgBoard/internal/adapter/api"
+	"imgBoard/internal/adapter/api/handlers"
 	pgAdapter "imgBoard/internal/adapter/repository/postgres"
 	"imgBoard/internal/config"
 	"imgBoard/internal/core/service"
@@ -46,7 +47,7 @@ func main() {
 	postRepo := pgAdapter.NewPostPG(deps.Postgres, deps.Logger)
 	postService := service.NewPostService(deps.Logger, postRepo)
 
-	board := httpServer.NewBoardHandler(deps.Logger, sessionService, postService)
+	board := handlers.NewBoardHandler(deps.Logger, sessionService, postService)
 
 	srv := httpServer.NewServer(deps.Logger, cfg.Secret, board)
 

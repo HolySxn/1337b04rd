@@ -1,7 +1,8 @@
 package httpServer
 
 import (
-	"imgBoard/internal/adapter/handler/http/middleware"
+	"imgBoard/internal/adapter/api/handlers"
+	"imgBoard/internal/adapter/api/middleware"
 	"log/slog"
 	"net/http"
 )
@@ -9,7 +10,7 @@ import (
 func NewServer(
 	logger *slog.Logger,
 	secret string,
-	boardHandler *BoardHandler,
+	boardHandler *handlers.BoardHandler,
 ) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))))

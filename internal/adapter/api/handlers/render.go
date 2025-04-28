@@ -1,7 +1,7 @@
-package httpServer
+package handlers
 
 import (
-	"imgBoard/internal/adapter/handler/http/middleware"
+	"imgBoard/internal/adapter/api/middleware"
 	"imgBoard/internal/core/domain"
 	"imgBoard/internal/port"
 	"log/slog"
@@ -23,6 +23,11 @@ type ErrorPage struct {
 type PageData struct {
 	User  *domain.Session
 	Posts []domain.Post
+}
+
+type PostPageData struct {
+	User *domain.Session
+	Post *domain.Post
 }
 
 func parseError(w http.ResponseWriter, page ErrorPage) {
@@ -50,7 +55,7 @@ func NewBoardHandler(
 	}
 }
 
-func (b *BoardHandler) PostsHandler(w http.ResponseWriter, r *http.Request) {
+func (b *BoardHandler) UnarchivedPostsHandler(w http.ResponseWriter, r *http.Request) {
 	session, err := b.SessionService.GetSession(r.Context(), r.Context().Value(middleware.SessionIDKey).(string))
 	if err != nil {
 		b.logger.Error("Failed to get session", "error", err)
@@ -95,6 +100,55 @@ func (b *BoardHandler) PostsHandler(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+}
+
+func (b *BoardHandler) PostHandler(w http.ResponseWriter, r *http.Request) {
+	session, err := b.SessionService.GetSession(r.Context(), r.Context().Value(middleware.SessionIDKey).(string))
+	if err != nil {
+		b.logger.Error("Failed to get session", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Failed to get user data",
+		})
+		return
+	}
+
+	postID := r.PathValue("post_id")
+	post, err := b.PostService.GetPost(r.Context(), postID)
+	if err != nil {
+		b.logger.Error("Failed to get post", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Failed to get post",
+		})
+		return
+	}
+
+	pageData := PostPageData{
+		User: session,
+		Post: post,
+	}
+
+	tmpl, err := template.ParseFiles("web/templates/post.html")
+	if err != nil {
+		b.logger.Debug("Error loading template", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Error loading template",
+		})
+		return
+	}
+
+	err = tmpl.Execute(w, pageData)
+	if err != nil {
+		b.logger.Debug("Error rendering template", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Error rendering template",
+		})
+		return
+	}
+
 }
 
 func (b *BoardHandler) ArchivedPostsHandler(w http.ResponseWriter, r *http.Request) {
