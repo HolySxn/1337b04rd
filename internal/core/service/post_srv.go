@@ -10,22 +10,41 @@ import (
 type PostService struct {
 	repo   port.PostRepo
 	logger *slog.Logger
+	storage port.Storage
 }
 
-func NewPostService(logger *slog.Logger, repo port.PostRepo) *PostService {
+func NewPostService(logger *slog.Logger, repo port.PostRepo, storage port.Storage) *PostService {
 	return &PostService{
 		repo:   repo,
 		logger: logger,
+		storage: storage,
 	}
 }
 
-func (s *PostService) AddPost(ctx context.Context, post domain.Post) (int, error) {
-	s.logger.Debug("Adding post", "post", post)
+func (s *PostService) AddPost(ctx context.Context, title, content string, fileData []byte) (string, error) {
+	s.logger.Debug("Adding post", "title", title)
+
+	var filePath string
+	var err error
+	if len(fileData) != 0 {
+		filePath, err = s.storage.PutObject("posts", ctx.Value("session_id").(string), fileData)
+		if err != nil {
+			s.logger.Error("failed to add file to storage", "error", err)
+			return "", err
+		}
+	}
+
+	post := domain.Post{
+		Title: title,
+		Content: content,
+		FileURL: filePath,
+		SessionID: ctx.Value("session_id").(string),
+	}
 
 	id, err := s.repo.AddPost(ctx, post)
 	if err != nil {
 		s.logger.Error("Failed to add post", "error", err)
-		return 0, err
+		return "", err
 	}
 
 	s.logger.Info("Post added", "post_id", id)

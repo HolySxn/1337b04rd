@@ -8,6 +8,7 @@ create table posts (
     id uuid primary key default gen_random_uuid(),
     title varchar(150) not null,
     content text not null,
+    file_url text,
     archived boolean default false,
     session_id uuid references sessions(id)
 );

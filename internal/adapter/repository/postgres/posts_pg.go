@@ -66,17 +66,17 @@ func (r *PostPG) GetPost(ctx context.Context, id string) (*domain.Post, error) {
 	return post, nil
 }
 
-func (r *PostPG) AddPost(ctx context.Context, post domain.Post) (int, error) {
+func (r *PostPG) AddPost(ctx context.Context, post domain.Post) (string, error) {
 	r.logger.Debug("Creating post in database",
 		"title", post.Title)
 
-	query := "INSERT INTO posts (title, content) VALUES ($1, $2) RETURNING id"
+	query := "INSERT INTO posts (title, content, file_url) VALUES ($1, $2, $3) RETURNING id"
 
-	var id int
-	err := r.db.QueryRow(ctx, query, post.Title, post.Content).Scan(&id)
+	var id string
+	err := r.db.QueryRow(ctx, query, post.Title, post.Content, post.FileURL).Scan(&id)
 	if err != nil {
 		r.logger.Error("Failed to create post", "error", err)
-		return 0, err
+		return "", err
 	}
 
 	r.logger.Info("Created post", "post_id", id)

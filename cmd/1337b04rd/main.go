@@ -6,6 +6,7 @@ import (
 	httpServer "imgBoard/internal/adapter/api"
 	"imgBoard/internal/adapter/api/handlers"
 	pgAdapter "imgBoard/internal/adapter/repository/postgres"
+	s3storage "imgBoard/internal/adapter/s3"
 	"imgBoard/internal/config"
 	"imgBoard/internal/core/service"
 	"log/slog"
@@ -44,8 +45,9 @@ func main() {
 	characterPicker := service.NewCharacterPicker(826)
 	sessionService := service.NewSessionService(deps.Logger, sessionRepo, rickAndMortyService, characterPicker)
 
+	s3storage := s3storage.NewS3(deps.Logger, "/web/static/storage")
 	postRepo := pgAdapter.NewPostPG(deps.Postgres, deps.Logger)
-	postService := service.NewPostService(deps.Logger, postRepo)
+	postService := service.NewPostService(deps.Logger, postRepo, s3storage)
 
 	board := handlers.NewBoardHandler(deps.Logger, sessionService, postService)
 
