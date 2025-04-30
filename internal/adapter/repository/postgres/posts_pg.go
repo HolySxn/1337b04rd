@@ -70,10 +70,10 @@ func (r *PostPG) AddPost(ctx context.Context, post domain.Post) (string, error) 
 	r.logger.Debug("Creating post in database",
 		"title", post.Title)
 
-	query := "INSERT INTO posts (title, content, file_url) VALUES ($1, $2, $3) RETURNING id"
+	query := "INSERT INTO posts (title, content, file_url, session_id) VALUES ($1, $2, $3, $4) RETURNING id"
 
 	var id string
-	err := r.db.QueryRow(ctx, query, post.Title, post.Content, post.FileURL).Scan(&id)
+	err := r.db.QueryRow(ctx, query, post.Title, post.Content, post.FileURL, ctx.Value("session_id").(string)).Scan(&id)
 	if err != nil {
 		r.logger.Error("Failed to create post", "error", err)
 		return "", err

@@ -7,10 +7,10 @@ import (
 
 func addRoutes(mux *http.ServeMux, boardHandler *handlers.BoardHandler) {
 	mux.HandleFunc("GET /posts", boardHandler.UnarchivedPostsHandler)
-	mux.HandleFunc("GET /posts/archive", boardHandler.UnarchivedPostsHandler)
+	mux.HandleFunc("GET /posts/archive", boardHandler.ArchivedPostsHandler)
 	mux.HandleFunc("GET /posts/create", boardHandler.CreatePostHandler)
-	mux.HandleFunc("GET /posts/{id}", boardHandler.PostHandler)
-	mux.HandleFunc("POST /submit-post", boardHandler.CreatePost)
+	mux.HandleFunc("GET /posts/{post_id}", boardHandler.PostHandler)
+	mux.HandleFunc("POST /posts", boardHandler.CreatePost)
 	// mux.HandleFunc("POST /posts/{post_id}/comments", nil)
 	// mux.HandleFunc("POST /posts/{post_id}/comments/{comment_id}", nil)
 }

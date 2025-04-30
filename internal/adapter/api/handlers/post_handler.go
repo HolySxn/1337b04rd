@@ -1,8 +1,10 @@
 package handlers
 
 import (
+	"io"
 	"log/slog"
 	"net/http"
+	"path"
 )
 
 func (b *BoardHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
@@ -12,6 +14,9 @@ func (b *BoardHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Error parsing form", http.StatusBadRequest)
 		return
 	}
+
+	mForm := r.MultipartForm
+	b.logger.Debug("Form Values", slog.Any("form", mForm))
 
 	title := r.FormValue("subject")
 	if title == "" {
@@ -25,20 +30,20 @@ func (b *BoardHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	file, _, err := r.FormFile("file")
+	file, fileHeader, err := r.FormFile("file")
 	if err != nil {
 		http.Error(w, "File upload failed", http.StatusBadRequest)
 		return
 	}
 	defer file.Close()
 
-	buf := []byte{}
-	_, err = file.Read(buf)
+	buf, err := io.ReadAll(file)
 	if err != nil {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 	}
 
-	_, err = b.PostService.AddPost(r.Context(), title, content, buf)
+	fileType := path.Ext(fileHeader.Filename)
+	_, err = b.PostService.AddPost(r.Context(), title, content, buf, fileType)
 	if err != nil {
 		http.Error(w, "Failed add post", http.StatusInternalServerError)
 		return

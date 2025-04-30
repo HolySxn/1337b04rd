@@ -76,6 +76,8 @@ func (b *BoardHandler) UnarchivedPostsHandler(w http.ResponseWriter, r *http.Req
 		return
 	}
 
+	b.logger.Debug("Got posts", "posts", posts)
+
 	pageData := PageData{
 		Posts: posts,
 		User:  session,

@@ -17,7 +17,7 @@ type PostRepo interface {
 }
 
 type PostService interface {
-	AddPost(ctx context.Context, title, content string, fileData []byte) (string, error)
+	AddPost(ctx context.Context, title, content string, fileData []byte, fileType string) (string, error)
 
 	GetAllUnarchivedPosts(ctx context.Context) ([]domain.Post, error)
 	GetAllArchivedPosts(ctx context.Context) ([]domain.Post, error)

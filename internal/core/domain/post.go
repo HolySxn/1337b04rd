@@ -1,10 +1,10 @@
 package domain
 
 type Post struct {
-	ID        int
+	ID        string
 	Title     string
 	Content   string
-	FileURL  string
+	FileURL   string
 	Archived  bool
 	SessionID string
 }

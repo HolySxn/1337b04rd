@@ -184,9 +184,11 @@ func (s *S3Storage) putObject(bucket_name, object_name string, data []byte) erro
 	return nil
 }
 
-func (s *S3Storage) PutObject(bucketName, userID string, data []byte) (string, error) {
+func (s *S3Storage) PutObject(bucketName, userID string, data []byte, dataType string) (string, error) {
 	objectName := utils.GenerateObjectName(bucketName, userID)
-	err := s.putObject("posts", objectName, data)
+	objectName += dataType
+	s.logger.Debug("Uploading object", "layer", "s3storage", "object_name", objectName)
+	err := s.putObject(bucketName, objectName, data)
 	if err != nil {
 		s.logger.Error("Failed to put post object", "error", err)
 		return "", err

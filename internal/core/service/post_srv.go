@@ -21,13 +21,13 @@ func NewPostService(logger *slog.Logger, repo port.PostRepo, storage port.Storag
 	}
 }
 
-func (s *PostService) AddPost(ctx context.Context, title, content string, fileData []byte) (string, error) {
+func (s *PostService) AddPost(ctx context.Context, title, content string, fileData []byte, fileType string) (string, error) {
 	s.logger.Debug("Adding post", "title", title)
 
 	var filePath string
 	var err error
 	if len(fileData) != 0 {
-		filePath, err = s.storage.PutObject("posts", ctx.Value("session_id").(string), fileData)
+		filePath, err = s.storage.PutObject("posts", ctx.Value("session_id").(string), fileData, fileType)
 		if err != nil {
 			s.logger.Error("failed to add file to storage", "error", err)
 			return "", err
