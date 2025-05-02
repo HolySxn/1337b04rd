@@ -15,9 +15,6 @@ func (b *BoardHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	mForm := r.MultipartForm
-	b.logger.Debug("Form Values", slog.Any("form", mForm))
-
 	title := r.FormValue("subject")
 	if title == "" {
 		http.Error(w, "Subject is required", http.StatusBadRequest)
@@ -31,24 +28,30 @@ func (b *BoardHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	file, fileHeader, err := r.FormFile("file")
-	if err != nil {
+	if err != nil && err != http.ErrMissingFile {
 		http.Error(w, "File upload failed", http.StatusBadRequest)
 		return
 	}
-	defer file.Close()
-
-	buf, err := io.ReadAll(file)
-	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+	if file != nil {
+		defer file.Close()
 	}
 
-	fileType := path.Ext(fileHeader.Filename)
+	var buf []byte
+	var fileType string
+	if fileHeader != nil {
+		buf, err = io.ReadAll(file)
+		if err != nil {
+			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		}
+
+		fileType = path.Ext(fileHeader.Filename)
+	}
+
 	_, err = b.PostService.AddPost(r.Context(), title, content, buf, fileType)
 	if err != nil {
 		http.Error(w, "Failed add post", http.StatusInternalServerError)
 		return
 	}
 
-	// add json response
-
+	http.Redirect(w, r, "/posts", http.StatusSeeOther)
 }

@@ -11,6 +11,6 @@ func addRoutes(mux *http.ServeMux, boardHandler *handlers.BoardHandler) {
 	mux.HandleFunc("GET /posts/create", boardHandler.CreatePostHandler)
 	mux.HandleFunc("GET /posts/{post_id}", boardHandler.PostHandler)
 	mux.HandleFunc("POST /posts", boardHandler.CreatePost)
-	// mux.HandleFunc("POST /posts/{post_id}/comments", nil)
-	// mux.HandleFunc("POST /posts/{post_id}/comments/{comment_id}", nil)
+	mux.HandleFunc("POST /posts/{post_id}/comments", boardHandler.CreateComment)
+	mux.HandleFunc("POST /comments", boardHandler.CreateComment)
 }

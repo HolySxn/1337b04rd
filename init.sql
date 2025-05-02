@@ -10,14 +10,17 @@ create table posts (
     content text not null,
     file_url text,
     archived boolean default false,
+    created_at timestamp with time zone default now(),
     session_id uuid references sessions(id)
 );
 
 create table comments (
     id uuid primary key default gen_random_uuid(),
-    content text not null,
-    created_at timestamp with time zone default now(),
+    parent_id uuid references comments(id),
     post_id uuid references posts(id),
-    session_id uuid references sessions(id)
+    session_id uuid references sessions(id),
+    file_url text,
+    content text not null,
+    created_at timestamp with time zone default now()
 );
 

@@ -2,56 +2,39 @@ package handlers
 
 import (
 	"imgBoard/internal/adapter/api/middleware"
-	"imgBoard/internal/core/domain"
-	"imgBoard/internal/port"
 	"log/slog"
 	"net/http"
 	"text/template"
+	"time"
 )
 
-type BoardHandler struct {
-	logger         *slog.Logger
-	SessionService port.SessionService
-	PostService    port.PostService
+func timeformat(t time.Time, layout string) string {
+	return t.Format(layout)
 }
 
-type ErrorPage struct {
-	Code    int
-	Message string
+func derefString(ptr *string) string {
+	if ptr == nil {
+		return ""
+	}
+	return *ptr
 }
 
-type PageData struct {
-	User  *domain.Session
-	Posts []domain.Post
+var funcMap = template.FuncMap{
+	"derefString": derefString,
+	"timeformat":  timeformat,
 }
 
-type PostPageData struct {
-	User *domain.Session
-	Post *domain.Post
-}
-
-func parseError(w http.ResponseWriter, page ErrorPage) {
-	tmpl, err := template.ParseFiles("web/templates/error.html")
+func renderTemplate(w http.ResponseWriter, tmpl string, data interface{}) {
+	t := template.New(tmpl).Funcs(funcMap)
+	t, err := t.ParseFiles("web/templates/" + tmpl)
 	if err != nil {
-		http.Error(w, "Error loading page", http.StatusInternalServerError)
+		slog.Error("Error parsing template", "error", err)
+		http.Error(w, "Error parsing template", http.StatusInternalServerError)
 		return
 	}
-
-	err = tmpl.Execute(w, page)
+	err = t.Execute(w, data)
 	if err != nil {
-		http.Error(w, "Error rendering template", http.StatusInternalServerError)
-		return
-	}
-}
-
-func NewBoardHandler(
-	logger *slog.Logger,
-	sessionService port.SessionService,
-	postService port.PostService) *BoardHandler {
-	return &BoardHandler{
-		logger:         logger,
-		SessionService: sessionService,
-		PostService:    postService,
+		http.Error(w, "Error executing template", http.StatusInternalServerError)
 	}
 }
 
@@ -126,30 +109,77 @@ func (b *BoardHandler) PostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	postCreator, err := b.SessionService.GetSession(r.Context(), post.SessionID)
+	if err != nil {
+		b.logger.Error("Failed to get session", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Failed to get post",
+		})
+		return
+	}
+
+	getPost := GetPostResponse{
+		Post:      post,
+		AvatarURL: postCreator.AvatarURL,
+		UserName:  postCreator.Name,
+	}
+
+	comments, err := b.CommentService.GetAllComments(r.Context(), postID)
+	if err != nil {
+		b.logger.Error("Failed to get comments", "error", err)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Failed to get comments",
+		})
+		return
+	}
+
+	getCommets := make([]GetCommentResponse, 0, len(comments))
+
+	for _, comm := range comments {
+		s, err := b.SessionService.GetSession(r.Context(), comm.SessionID)
+		if err != nil {
+			b.logger.Error("Failed to get session", "error", err)
+			parseError(w, ErrorPage{
+				Code:    http.StatusInternalServerError,
+				Message: "Failed to get comments",
+			})
+			return
+		}
+		getCommets = append(getCommets, GetCommentResponse{
+			Comment:   comm,
+			AvatarURL: s.AvatarURL,
+			UserName:  s.Name,
+		})
+	}
+
 	pageData := PostPageData{
-		User: session,
-		Post: post,
+		User:     session,
+		Post:     getPost,
+		Comments: getCommets,
 	}
 
-	tmpl, err := template.ParseFiles("web/templates/post.html")
-	if err != nil {
-		b.logger.Debug("Error loading template", "error", err)
-		parseError(w, ErrorPage{
-			Code:    http.StatusInternalServerError,
-			Message: "Error loading template",
-		})
-		return
-	}
+	renderTemplate(w, "post.html", pageData)
+	// tmpl, err := template.ParseFiles("web/templates/post.html")
+	// if err != nil {
+	// 	b.logger.Debug("Error loading template", "error", err)
+	// 	parseError(w, ErrorPage{
+	// 		Code:    http.StatusInternalServerError,
+	// 		Message: "Error loading template",
+	// 	})
+	// 	return
+	// }
 
-	err = tmpl.Execute(w, pageData)
-	if err != nil {
-		b.logger.Debug("Error rendering template", "error", err)
-		parseError(w, ErrorPage{
-			Code:    http.StatusInternalServerError,
-			Message: "Error rendering template",
-		})
-		return
-	}
+	// err = tmpl.Execute(w, pageData)
+	// if err != nil {
+	// 	b.logger.Debug("Error rendering template", "error", err)
+	// 	parseError(w, ErrorPage{
+	// 		Code:    http.StatusInternalServerError,
+	// 		Message: "Error rendering template",
+	// 	})
+	// 	return
+	// }
 
 }
 

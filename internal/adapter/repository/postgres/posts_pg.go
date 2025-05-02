@@ -24,7 +24,7 @@ func NewPostPG(db *pgxpool.Pool, logger *slog.Logger) *PostPG {
 func (r *PostPG) GetAllUnarchivedPosts(ctx context.Context) ([]domain.Post, error) {
 	r.logger.Debug("Getting all posts from database")
 
-	query := "SELECT * FROM posts WHERE archived = false"
+	query := "SELECT * FROM posts WHERE archived = false ORDER BY created_at DESC"
 
 	posts, err := postgresql.GetMany[domain.Post](ctx, r.db, query)
 	if err != nil {

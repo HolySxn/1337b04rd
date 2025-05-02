@@ -40,16 +40,20 @@ func main() {
 
 	defer deps.Close()
 
-	sessionRepo := pgAdapter.NewPG(deps.Postgres, deps.Logger)
 	rickAndMortyService := rickandmorty.NewRickAndMortyService(deps.Logger)
+	s3storage := s3storage.NewS3(deps.Logger, "./web/static/storage")
+
+	sessionRepo := pgAdapter.NewPG(deps.Postgres, deps.Logger)
 	characterPicker := service.NewCharacterPicker(826)
 	sessionService := service.NewSessionService(deps.Logger, sessionRepo, rickAndMortyService, characterPicker)
 
-	s3storage := s3storage.NewS3(deps.Logger, "./web/static/storage")
 	postRepo := pgAdapter.NewPostPG(deps.Postgres, deps.Logger)
 	postService := service.NewPostService(deps.Logger, postRepo, s3storage)
 
-	board := handlers.NewBoardHandler(deps.Logger, sessionService, postService)
+	commentRepo := pgAdapter.NewCommentPG(deps.Postgres, deps.Logger)
+	commentService := service.NewCommentService(commentRepo, s3storage, deps.Logger)
+
+	board := handlers.NewBoardHandler(deps.Logger, sessionService, postService, commentService)
 
 	srv := httpServer.NewServer(deps.Logger, cfg.Secret, board)
 

@@ -9,11 +9,10 @@
 <body>
     <div class="top-navbar">
         <div class="site-brand">
-            <a href="/" style="color: white; text-decoration: none;">1337b04rd</a>
+            <a href="/posts" style="color: white; text-decoration: none;">1337b04rd</a>
         </div>
         
         <div class="user-info">
-            <!-- If user is logged in -->
             {{if .User}}
                 <img src="{{.User.AvatarURL}}" alt="User Avatar" class="user-avatar">
                 <span class="user-name">{{.User.Name}}</span>
@@ -28,24 +27,22 @@
         </div>
     </div>
     <header>
-        <h1>Thread Title</h1>
+        <h1>{{.Post.Title}}</h1>
     </header>
     <main>
         <!-- Main Post -->
         <div class="post">
             <div class="header">
-                <img src="https://rickandmortyapi.com/api/character/avatar/1.jpeg" alt="no pic" width="50px" height="50px">
-                <b>{{.UserName}}</b>
-                {{.DataTime}}
-                {{.PostID}}
+                <img src="{{.Post.AvatarURL}}" alt="no pic" width="50px" height="50px">
+                <b>{{.Post.UserName}}</b>
+                <p>{{timeformat .Post.CreatedAt "2006-01-02 15:04:05"}}</p>
             </div>
             <div class="content">
-                <a href="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png">
-                    <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_light_color_272x92dp.png" alt="no pic">
-                </a>
-                <div class="text">
-                    <h3>{{.Title}}</h3>
-                    {{.Content}}
+                <div class="image-container">
+                    <img src="{{.Post.FileURL}}">
+                </div>
+                <div class="text-container">
+                    <p>{{.Post.Content}}</p>
                 </div>
             </div>
         </div>
@@ -54,63 +51,118 @@
         <div class="comments">
             <h2>Comments</h2>
             <ul class="comment-list">
-                {{range .Comments}}
-                    {{if eq .ParentID 0}}
+                {{range $parent := .Comments}}
+                    {{if eq (derefString $parent.ParentID) ""}}
                     <li class="comment parent-comment">
                         <div class="header">
-                            <img src="{{.AvaterLink}}" alt="no pic" width="50px" height="50px">
-                            <b>{{.UserName}}</b>
-                            {{.DataTime}}
-                            <span class="comment-id">{{.CommentID}}</span>
+                            <img src="{{$parent.AvatarURL}}" width="50px" height="50px">
+                            <b>{{$parent.UserName}}</b>
+                            <p>{{timeformat $parent.CreatedAt "2006-01-02 15:04:05"}}</p>
+                            <span class="comment-id">{{$parent.CommentID}}</span>
                         </div>
                         <div class="content">
-                            {{if .ImageURL}}
-                            <a href="{{.ImageURL}}">
-                                <img src="{{.ImageURL}}" alt="comment image">
+                            {{if $parent.FileURL}}
+                            <a href="{{$parent.FileURL}}">
+                                <img src="{{$parent.FileURL}}" alt="comment image">
                             </a>
                             {{end}}
                             <div class="text">
-                                {{.Content}}
+                                {{$parent.Content}}
                             </div>
                         </div>
                         <div class="comment-actions">
-                            <button class="reply-btn" data-comment-id="{{.CommentID}}">Reply</button>
+                            <button class="reply-btn" data-comment-id="{{$parent.CommentID}}">Reply</button>
+                            <button class="show-replies-btn" data-comment-id="{{$parent.CommentID}}">Show Replies</button>
                         </div>
                         
                         <!-- Child comments -->
-                        <ul class="child-comments">
-                            {{range $.Comments}}
-                                {{if eq .ParentID $.CommentID}}
-                                <li class="comment child-comment">
+                        <ul class="child-comments" id="child-comments-{{$parent.CommentID}}" style="display: none;">
+                            {{range $child := $.Comments}}
+                                {{if eq (derefString $child.ParentID) $parent.CommentID}}
+                                <li class="comment child-comment" style="margin-left: 20px;">
                                     <div class="header">
-                                        <img src="{{.AvaterLink}}" alt="no pic" width="40px" height="40px">
-                                        <b>{{.UserName}}</b>
-                                        {{.DataTime}}
-                                        <span class="comment-id">{{.CommentID}}</span>
+                                        <img src="{{$child.AvatarURL}}" width="40px" height="40px">
+                                        <b>{{$child.UserName}}</b>
+                                        <p>{{timeformat $child.CreatedAt "2006-01-02 15:04:05"}}</p>
                                     </div>
                                     <div class="content">
-                                        {{if .ImageURL}}
-                                        <a href="{{.ImageURL}}">
-                                            <img src="{{.ImageURL}}" alt="comment image">
+                                        {{if $child.FileURL}}
+                                        <a href="{{$child.FileURL}}">
+                                            <img src="{{$child.FileURL}}" alt="comment image">
                                         </a>
                                         {{end}}
                                         <div class="text">
-                                            {{.Content}}
+                                            {{$child.Content}}
                                         </div>
                                     </div>
                                     <div class="comment-actions">
-                                        <button class="reply-btn" data-comment-id="{{.CommentID}}">Reply</button>
+                                        <button class="reply-btn" data-comment-id="{{$child.CommentID}}">Reply</button>
+                                        <button class="show-replies-btn" data-comment-id="{{$child.CommentID}}">Show Replies</button>
+                                    </div>
+                                    
+                                    <!-- Nested child comments (replies to this child) -->
+                                    <ul class="child-comments" id="child-comments-{{$child.CommentID}}" style="display: none;">
+                                        {{range $nestedChild := $.Comments}}
+                                            {{if eq (derefString $nestedChild.ParentID) $child.CommentID}}
+                                            <li class="comment child-comment" style="margin-left: 40px;">
+                                                <div class="header">
+                                                    <img src="{{$nestedChild.AvatarURL}}" width="40px" height="40px">
+                                                    <b>{{$nestedChild.UserName}}</b>
+                                                    <p>{{timeformat $nestedChild.CreatedAt "2006-01-02 15:04:05"}}</p>
+                                                </div>
+                                                <div class="content">
+                                                    {{if $nestedChild.FileURL}}
+                                                    <a href="{{$nestedChild.FileURL}}">
+                                                        <img src="{{$nestedChild.FileURL}}" alt="comment image">
+                                                    </a>
+                                                    {{end}}
+                                                    <div class="text">
+                                                        {{$nestedChild.Content}}
+                                                    </div>
+                                                </div>
+                                                <div class="comment-actions">
+                                                    <button class="reply-btn" data-comment-id="{{$nestedChild.CommentID}}">Reply</button>
+                                                </div>
+                                                
+                                                <!-- Reply form for nested child comment -->
+                                                <div class="reply-form" id="reply-form-{{$nestedChild.CommentID}}" style="display: none;">
+                                                    <form action="/comments" method="POST" enctype="multipart/form-data">
+                                                        <input type="hidden" name="parent_id" value="{{$nestedChild.CommentID}}">
+                                                        <input type="hidden" name="post_id" value="{{$.Post.ID}}">
+                                                        <textarea name="comment" placeholder="Write your reply here..."></textarea>
+                                                        <div class="form-row">
+                                                            <input name="file" type="file">
+                                                            <input type="submit" value="Reply">
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </li>
+                                            {{end}}
+                                        {{end}}
+                                    </ul>
+                                    
+                                    <!-- Reply form for child comment -->
+                                    <div class="reply-form" id="reply-form-{{$child.CommentID}}" style="display: none;">
+                                        <form action="/comments" method="POST" enctype="multipart/form-data">
+                                            <input type="hidden" name="parent_id" value="{{$child.CommentID}}">
+                                            <input type="hidden" name="post_id" value="{{$.Post.ID}}">
+                                            <textarea name="comment" placeholder="Write your reply here..."></textarea>
+                                            <div class="form-row">
+                                                <input name="file" type="file">
+                                                <input type="submit" value="Reply">
+                                            </div>
+                                        </form>
                                     </div>
                                 </li>
                                 {{end}}
                             {{end}}
                         </ul>
                         
-                        <!-- Reply form (hidden by default) -->
-                        <div class="reply-form" id="reply-form-{{.CommentID}}" style="display: none;">
-                            <form action="/submit-comment" method="POST">
-                                <input type="hidden" name="parent_id" value="{{.CommentID}}">
-                                <input type="hidden" name="post_id" value="{{$.PostID}}">
+                        <!-- Reply form for parent comment -->
+                        <div class="reply-form" id="reply-form-{{$parent.CommentID}}" style="display: none;">
+                            <form action="/comments" method="POST" enctype="multipart/form-data">
+                                <input type="hidden" name="parent_id" value="{{$parent.CommentID}}">
+                                <input type="hidden" name="post_id" value="{{$.Post.ID}}">
                                 <textarea name="comment" placeholder="Write your reply here..."></textarea>
                                 <div class="form-row">
                                     <input name="file" type="file">
@@ -127,9 +179,8 @@
         <!-- Add a Comment Section -->
         <div class="add-comment">
             <h3>Add a Comment</h3>
-            <form action="/submit-comment" method="POST">
-                <input type="hidden" name="post_id" value="{{.PostID}}">
-                <input type="hidden" name="parent_id" value="0">
+            <form action="/comments" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="post_id" value="{{.Post.ID}}">
                 <textarea name="comment" placeholder="Write your comment here..."></textarea>
                 <div class="form-row">
                     <input name="file" type="file">
@@ -140,20 +191,35 @@
     </main>
 
     <script>
-        // Show/hide reply forms when reply button is clicked
         document.addEventListener('DOMContentLoaded', function() {
             const replyButtons = document.querySelectorAll('.reply-btn');
-            
+            const showRepliesButtons = document.querySelectorAll('.show-replies-btn');
+    
+            // Toggle reply form visibility
             replyButtons.forEach(button => {
                 button.addEventListener('click', function() {
                     const commentId = this.getAttribute('data-comment-id');
                     const replyForm = document.getElementById('reply-form-' + commentId);
-                    
-                    // Toggle visibility
                     if (replyForm.style.display === 'none') {
                         replyForm.style.display = 'block';
                     } else {
                         replyForm.style.display = 'none';
+                    }
+                });
+            });
+    
+            // Toggle child comments visibility
+            showRepliesButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const commentId = this.getAttribute('data-comment-id');
+                    const childComments = document.getElementById('child-comments-' + commentId);
+                    console.log('Comment ID:', commentId, 'Child Comments:', childComments);
+                    if (childComments.style.display === 'none') {
+                        childComments.style.display = 'block';
+                        this.textContent = 'Hide Replies';
+                    } else {
+                        childComments.style.display = 'none';
+                        this.textContent = 'Show Replies';
                     }
                 });
             });
