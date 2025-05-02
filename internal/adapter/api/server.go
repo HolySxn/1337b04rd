@@ -13,7 +13,7 @@ func NewServer(
 	boardHandler *handlers.BoardHandler,
 ) http.Handler {
 	mux := http.NewServeMux()
-	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))))
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("./web/static"))))
 	addRoutes(mux, boardHandler)
 
 	var handler http.Handler = mux

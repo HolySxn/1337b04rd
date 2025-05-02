@@ -194,7 +194,7 @@ func (s *S3Storage) PutObject(bucketName, userID string, data []byte, dataType s
 		return "", err
 	}
 
-	url := path.Join(s.dir, bucketName, objectName)
+	url := path.Join("/static/storage", bucketName, objectName)
 	return url, nil
 }
 
