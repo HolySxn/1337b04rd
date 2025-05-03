@@ -7,15 +7,15 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o 1337b04rd ./cmd/api
+RUN go build -o 1337b04rd ./cmd/1337b04rd
 
 FROM debian:bookworm-slim
 
 WORKDIR /app
 
 COPY --from=builder /app/1337b04rd .
-
-COPY --from=builder /app/templates ./templates
+COPY --from=builder /app/web/templates ./web/templates
+COPY --from=builder /app/web/static ./web/static
 
 EXPOSE 8080
 

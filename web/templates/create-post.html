@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Post | 1337b04rd</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="create-post-page">
+    <div class="top-navbar">
+        <div class="site-brand">
+            <a href="/" style="color: white; text-decoration: none;">1337b04rd</a>
+        </div>
+        
+        <div class="user-info">
+            <!-- If user is logged in -->
+            {{if .User}}
+                <img src="{{.User.AvatarURL}}" alt="User Avatar" class="user-avatar">
+                <span class="user-name">{{.User.Name}}</span>
+                <div class="dropdown">
+                    <span>▼</span>
+                    <div class="dropdown-content">
+                        <a href="/settings">Settings</a>
+                    </div>
+                </div>
+            {{end}}
+        </div>
+    </div>
+    
+    <header>
+        <div class="page-header">
+            <h1>Create a New Post</h1>
+            <nav class="breadcrumb">
+                <a href="/posts">Catalog</a> > 
+                <span>New Post</span>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div class="post-creator">
+            <form action="/posts" method="POST" enctype="multipart/form-data" id="post-form">
+                
+                <div class="form-group">
+                    <label for="subject">
+                        <i class="fas fa-heading"></i> Subject
+                    </label>
+                    <input id="subject" name="subject" type="text" class="form-control" placeholder="Enter a title for your post">
+                </div>
+                
+                <div class="form-group">
+                    <label for="comment">
+                        <i class="fas fa-comment"></i> Content
+                    </label>
+                    <textarea id="comment" name="comment" rows="6" class="form-control" placeholder="Write your post here..."></textarea>
+                    <div class="formatting-tools">
+                        <button type="button" class="format-btn" onclick="formatText('**', '**')" title="Bold">
+                            <i class="fas fa-bold"></i>
+                        </button>
+                        <button type="button" class="format-btn" onclick="formatText('*', '*')" title="Italic">
+                            <i class="fas fa-italic"></i>
+                        </button>
+                        <button type="button" class="format-btn" onclick="formatText('`', '`')" title="Code">
+                            <i class="fas fa-code"></i>
+                        </button>
+                        <button type="button" class="format-btn" onclick="insertLink()" title="Link">
+                            <i class="fas fa-link"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="file">
+                        <i class="fas fa-image"></i> Upload File
+                    </label>
+                    <div class="file-upload">
+                        <input id="file" name="file" type="file" class="file-input">
+                        <div class="file-preview">
+                            <p id="file-name">No file selected</p>
+                            <img id="image-preview" style="display: none; max-width: 100%; max-height: 300px;">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="window.location.href='/posts'">Cancel</button>
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i> Post
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="post-guidelines">
+            <h3><i class="fas fa-info-circle"></i> Posting Guidelines</h3>
+            <ul>
+                <li>Be respectful to other users</li>
+                <li>No spam or advertising</li>
+                <li>Maximum file size: 5MB</li>
+                <li>Supported formats: JPG, PNG, GIF</li>
+                <li>Use formatting tools to enhance your post</li>
+            </ul>
+        </div>
+    </main>
+    
+    <script>
+        // Preview file upload
+        document.getElementById('file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) {
+                document.getElementById('file-name').textContent = 'No file selected';
+                document.getElementById('image-preview').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('file-name').textContent = file.name;
+            
+            // Show image preview for image files
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('image-preview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                document.getElementById('image-preview').style.display = 'none';
+            }
+        });
+        
+        // Text formatting helpers
+        function formatText(prefix, suffix) {
+            const textarea = document.getElementById('comment');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selectedText = textarea.value.substring(start, end);
+            
+            const beforeText = textarea.value.substring(0, start);
+            const afterText = textarea.value.substring(end);
+            
+            textarea.value = beforeText + prefix + selectedText + suffix + afterText;
+            
+            // Reset cursor position
+            textarea.focus();
+            textarea.selectionStart = start + prefix.length;
+            textarea.selectionEnd = start + prefix.length + selectedText.length;
+        }
+        
+        function insertLink() {
+            const url = prompt('Enter URL:');
+            if (!url) return;
+            
+            const text = prompt('Enter link text:', url);
+            const linkMarkup = '[' + text + '](' + url + ')';
+            
+            const textarea = document.getElementById('comment');
+            const start = textarea.selectionStart;
+            
+            const beforeText = textarea.value.substring(0, start);
+            const afterText = textarea.value.substring(start);
+            
+            textarea.value = beforeText + linkMarkup + afterText;
+            
+            // Reset cursor position
+            textarea.focus();
+            textarea.selectionStart = start + linkMarkup.length;
+            textarea.selectionEnd = start + linkMarkup.length;
+        }
+    </script>
+</body>
+</html>
