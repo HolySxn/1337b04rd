@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Change Name | 1337b04rd</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="top-navbar">
+        <div class="site-brand">
+            <a href="/posts" style="color: white; text-decoration: none;">1337b04rd</a>
+        </div>
+        
+        <div class="user-info">
+            {{if .User}}
+                <img src="{{.User.AvatarURL}}" alt="User Avatar" class="user-avatar">
+                <span class="user-name">{{.User.Name}}</span>
+                <div class="dropdown">
+                    <span>▼</span>
+                    <div class="dropdown-content">
+                        <a href="/settings">Settings</a>
+                    </div>
+                </div>
+            {{end}}
+        </div>
+    </div>
+    
+    <header>
+        <h1>Change Your Name</h1>
+    </header>
+    
+    <main class="container">
+        <form action="/user/change-name" method="POST" class="change-name-form">
+            <div class="form-group">
+                <label for="new-name">New Name</label>
+                <input id="new-name" name="new_name" type="text" class="form-control" placeholder="Enter your new name" required>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="submit-btn">Save Changes</button>
+                <button type="button" class="cancel-btn" onclick="window.location.href='/profile'">Cancel</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

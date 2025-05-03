@@ -53,3 +53,14 @@ func (r *SessionPG) AddSession(ctx context.Context, session domain.Session) (str
 	r.logger.Info("Created session", "session_id", id)
 	return id, nil
 }
+
+func (r *SessionPG) UpdateName(ctx context.Context, newName string) error {
+	query := "update sessions set name = $1 where id = $2"
+	_, err := r.db.Exec(ctx, query, newName, ctx.Value("session_id").(string))
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
