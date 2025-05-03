@@ -58,7 +58,7 @@ func SessionHandler(logger *slog.Logger, sessionSrv port.SessionService, secret 
 					Name:     SessionCookieName,
 					Value:    sessionID,
 					Path:     "/",
-					Expires:  time.Now().Add(24 * time.Hour),
+					Expires:  time.Now().Add(24 * time.Hour * 7),
 					Secure:   true,
 					HttpOnly: true,
 					SameSite: http.SameSiteLaxMode,
