@@ -13,7 +13,7 @@ type PostRepo interface {
 
 	AddPost(ctx context.Context, post domain.Post) (string, error)
 
-	ArchivePost(ctx context.Context, id int) error
+	ArchivePost(ctx context.Context, id string) error
 }
 
 type PostService interface {

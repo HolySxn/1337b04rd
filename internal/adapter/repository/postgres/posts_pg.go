@@ -73,7 +73,7 @@ func (r *PostPG) AddPost(ctx context.Context, post domain.Post) (string, error) 
 	return id, nil
 }
 
-func (r *PostPG) ArchivePost(ctx context.Context, id int) error {
+func (r *PostPG) ArchivePost(ctx context.Context, id string) error {
 	r.logger.Debug("Archiving post in database", "post_id", id)
 
 	query := "UPDATE posts SET archived = true WHERE id = $1"

@@ -57,6 +57,13 @@ func main() {
 
 	srv := httpServer.NewServer(deps.Logger, cfg.Secret, board)
 
+	archiver := &service.Archiver{
+		PostRepo: postRepo,
+		Logger:      deps.Logger,
+	}
+
+	go archiver.Start(ctx)
+	
 	run(ctx, cfg, srv)
 }
 
