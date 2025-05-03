@@ -36,7 +36,6 @@ func SessionHandler(logger *slog.Logger, sessionSrv port.SessionService, secret 
 				}
 				logger.Debug("Invalid session cookie", "err", err)
 			}
-			
 
 			if sessionID != "" {
 				_, err := sessionSrv.GetSession(r.Context(), sessionID)
@@ -79,7 +78,6 @@ func SessionHandler(logger *slog.Logger, sessionSrv port.SessionService, secret 
 	}
 }
 
-
 func Read(r *http.Request) (string, error) {
 	cookie, err := r.Cookie(SessionCookieName)
 	if err != nil {
@@ -107,7 +105,7 @@ func Write(w http.ResponseWriter, cookie *http.Cookie) error {
 	return nil
 }
 
-func WriteSigned(w http.ResponseWriter, cookie *http.Cookie, secret string) error{
+func WriteSigned(w http.ResponseWriter, cookie *http.Cookie, secret string) error {
 	mac := hmac.New(sha256.New, []byte(secret))
 	mac.Write([]byte(cookie.Name))
 	mac.Write([]byte(cookie.Value))

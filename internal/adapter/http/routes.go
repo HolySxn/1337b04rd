@@ -1,7 +1,7 @@
 package httpServer
 
 import (
-	"imgBoard/internal/adapter/api/handlers"
+	"imgBoard/internal/adapter/http/handlers"
 	"net/http"
 )
 

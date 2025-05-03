@@ -28,11 +28,8 @@ func (r *PostPG) GetAllUnarchivedPosts(ctx context.Context) ([]domain.Post, erro
 
 	posts, err := postgresql.GetMany[domain.Post](ctx, r.db, query)
 	if err != nil {
-		r.logger.Error("Failed to get all posts", "error", err)
 		return nil, err
 	}
-
-	r.logger.Info("Got all unarchived posts")
 	return posts, nil
 }
 
@@ -43,11 +40,8 @@ func (r *PostPG) GetAllArchivedPosts(ctx context.Context) ([]domain.Post, error)
 
 	posts, err := postgresql.GetMany[domain.Post](ctx, r.db, query)
 	if err != nil {
-		r.logger.Error("Failed to get all archived posts", "error", err)
 		return nil, err
 	}
-
-	r.logger.Info("Got all archived posts")
 	return posts, nil
 }
 
@@ -58,11 +52,9 @@ func (r *PostPG) GetPost(ctx context.Context, id string) (*domain.Post, error) {
 
 	post, err := postgresql.GetOne[domain.Post](ctx, r.db, query, id)
 	if err != nil {
-		r.logger.Error("Failed to get post", "error", err)
 		return nil, err
 	}
 
-	r.logger.Info("Got post", "post_id", id)
 	return post, nil
 }
 
@@ -75,11 +67,9 @@ func (r *PostPG) AddPost(ctx context.Context, post domain.Post) (string, error) 
 	var id string
 	err := r.db.QueryRow(ctx, query, post.Title, post.Content, post.FileURL, ctx.Value("session_id").(string)).Scan(&id)
 	if err != nil {
-		r.logger.Error("Failed to create post", "error", err)
 		return "", err
 	}
 
-	r.logger.Info("Created post", "post_id", id)
 	return id, nil
 }
 
@@ -90,10 +80,8 @@ func (r *PostPG) ArchivePost(ctx context.Context, id int) error {
 
 	_, err := r.db.Exec(ctx, query, id)
 	if err != nil {
-		r.logger.Error("Failed to archive post", "error", err)
 		return err
 	}
 
-	r.logger.Info("Archived post", "post_id", id)
 	return nil
 }

@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"imgBoard/internal/adapter/api/middleware"
+	"imgBoard/internal/adapter/http/middleware"
 	"log/slog"
 	"net/http"
 	"text/template"

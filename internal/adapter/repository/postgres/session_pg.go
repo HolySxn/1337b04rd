@@ -28,7 +28,6 @@ func (r *SessionPG) GetSession(ctx context.Context, id string) (*domain.Session,
 
 	session, err := postgresql.GetOne[domain.Session](ctx, r.db, query, id)
 	if err != nil {
-		r.logger.Error("Failed to get session", "error", err)
 		return nil, err
 	}
 
@@ -46,7 +45,6 @@ func (r *SessionPG) AddSession(ctx context.Context, session domain.Session) (str
 	var id string
 	err := r.db.QueryRow(ctx, query, session.Name, session.AvatarURL).Scan(&id)
 	if err != nil {
-		r.logger.Error("Failed to create session", "error", err)
 		return "", err
 	}
 

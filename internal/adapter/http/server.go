@@ -1,8 +1,8 @@
 package httpServer
 
 import (
-	"imgBoard/internal/adapter/api/handlers"
-	"imgBoard/internal/adapter/api/middleware"
+	"imgBoard/internal/adapter/http/handlers"
+	"imgBoard/internal/adapter/http/middleware"
 	"log/slog"
 	"net/http"
 )

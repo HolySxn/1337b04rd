@@ -3,8 +3,8 @@ package main
 import (
 	"context"
 	rickandmorty "imgBoard/internal/adapter/Rick-and-Morty"
-	httpServer "imgBoard/internal/adapter/api"
-	"imgBoard/internal/adapter/api/handlers"
+	httpServer "imgBoard/internal/adapter/http"
+	"imgBoard/internal/adapter/http/handlers"
 	pgAdapter "imgBoard/internal/adapter/repository/postgres"
 	s3storage "imgBoard/internal/adapter/s3"
 	"imgBoard/internal/config"

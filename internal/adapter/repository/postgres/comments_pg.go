@@ -28,11 +28,9 @@ func (r *CommentPG) GetAllComments(ctx context.Context, postID string) ([]domain
 
 	comments, err := postgresql.GetMany[domain.Comment](ctx, r.db, query, postID)
 	if err != nil {
-		r.logger.Error("Failed to get all comments", "error", err)
 		return nil, err
 	}
 
-	r.logger.Info("Got all comments")
 	return comments, nil
 }
 
@@ -44,10 +42,8 @@ func (r *CommentPG) AddComment(ctx context.Context, comment domain.Comment) (str
 	var id string
 	err := r.db.QueryRow(ctx, query, comment.ParentID, comment.PostID, comment.SessionID, comment.FileURL, comment.Content).Scan(&id)
 	if err != nil {
-		r.logger.Error("Failed to add comment", "error", err)
 		return "", err
 	}
 
-	r.logger.Info("Added comment", "comment_id", id)
 	return id, nil
 }
