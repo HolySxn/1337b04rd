@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1337b04rd</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <!-- Top Navigation Bar with User Info -->
+    <div class="top-navbar">
+        <div class="site-brand">
+            <a href="/" style="color: white; text-decoration: none;">1337b04rd</a>
+        </div>
+        
+        <div class="user-info">
+            <!-- If user is logged in -->
+            {{if .User}}
+                <img src="{{.User.AvatarURL}}" alt="User Avatar" class="user-avatar">
+                <span class="user-name">{{.User.Name}}</span>
+                <div class="dropdown">
+                    <span>▼</span>
+                    <div class="dropdown-content">
+                        <a href="/profile">Profile</a>
+                        <a href="/settings">Settings</a>
+                    </div>
+                </div>
+            {{end}}
+        </div>
+    </div>
+<header>
+    <h1>1337b04rd</h1>
+    <h1>Archive</h1>
+
+    <nav>
+        <!-- Navigation links -->
+        [<a href="/posts">Catalog</a>] |
+        [<a href="/posts/create">Create Post</a>]
+    </nav>
+</header>
+<main>
+    <section class="post-grid" id="postGrid">
+        <!-- Posts will be dynamically inserted here -->
+    </section>
+</main>
+</body>
+</html>

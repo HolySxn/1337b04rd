@@ -1,0 +1,56 @@
+<!-- templates/archive-post.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{.Post.Title}} (Archived)</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <!-- Top Navigation Bar with User Info -->
+    <div class="top-navbar">
+        <div class="site-brand">
+            <a href="/" style="color: white; text-decoration: none;">1337b04rd</a>
+        </div>
+        
+        <div class="user-info">
+            <!-- If user is logged in -->
+            {{if .User}}
+                <img src="{{.User.AvatarURL}}" alt="User Avatar" class="user-avatar">
+                <span class="user-name">{{.User.Name}}</span>
+                <div class="dropdown">
+                    <span>▼</span>
+                    <div class="dropdown-content">
+                        <a href="/profile">Profile</a>
+                        <a href="/settings">Settings</a>
+                    </div>
+                </div>
+            {{end}}
+        </div>
+    </div>
+<a href="/archive">Back to Archive</a>
+<h1>{{.Post.Title}} (Archived)</h1>
+<p>{{.Post.Content}}</p>
+{{if .Post.ImageURL}}
+<img src="{{.Post.ImageURL}}" alt="Post Image">
+{{end}}
+<p>Post ID: {{.Post.ID}}</p>
+<h2>Comments</h2>
+<div class="comments">
+    {{range .Comments}}
+    <div class="comment">
+        <img class="avatar" src="{{.AvatarURL}}" alt="User Avatar">
+        <div class="comment-content">
+            <p><strong>Comment ID:</strong> {{.ID}}</p>
+            {{if .ReplyToID}}
+            <p><em>Reply to ID: {{.ReplyToID}}</em></p>
+            {{end}}
+            <p>{{.Content}}</p>
+        </div>
+    </div>
+    {{else}}
+    <p>No comments available.</p>
+    {{end}}
+</div>
+<!-- Comment form is omitted since adding new comments is not allowed -->
+</body>
+</html>

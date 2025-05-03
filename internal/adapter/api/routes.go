@@ -1,0 +1,16 @@
+package httpServer
+
+import (
+	"imgBoard/internal/adapter/api/handlers"
+	"net/http"
+)
+
+func addRoutes(mux *http.ServeMux, boardHandler *handlers.BoardHandler) {
+	mux.HandleFunc("GET /posts", boardHandler.UnarchivedPostsHandler)
+	mux.HandleFunc("GET /posts/archive", boardHandler.ArchivedPostsHandler)
+	mux.HandleFunc("GET /posts/create", boardHandler.CreatePostHandler)
+	mux.HandleFunc("GET /posts/{post_id}", boardHandler.PostHandler)
+	mux.HandleFunc("POST /posts", boardHandler.CreatePost)
+	mux.HandleFunc("POST /posts/{post_id}/comments", boardHandler.CreateComment)
+	mux.HandleFunc("POST /comments", boardHandler.CreateComment)
+}

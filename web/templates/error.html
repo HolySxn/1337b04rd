@@ -1,0 +1,22 @@
+<!-- templates/error.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error {{.Code}} - {{.Message}}</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="error-page-body">
+    <div class="error-container">
+        <div class="error-icon">!</div>
+        <h1>Error {{.Code}}</h1>
+        <h2>{{.Message}}</h2>
+        <p>Sorry, we couldn't find what you were looking for.</p>
+        <div class="error-actions">
+            <a href="javascript:history.back()" class="error-btn back-btn">Go Back</a>
+            <a href="/" class="error-btn home-btn">Return to Home</a>
+        </div>
+    </div>
+</body>
+</html>
