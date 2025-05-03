@@ -19,7 +19,6 @@
                 <div class="dropdown">
                     <span>▼</span>
                     <div class="dropdown-content">
-                        <a href="/profile">Profile</a>
                         <a href="/settings">Settings</a>
                     </div>
                 </div>
@@ -35,6 +34,7 @@
             <div class="header">
                 <img src="{{.Post.AvatarURL}}" alt="no pic" width="50px" height="50px">
                 <b>{{.Post.UserName}}</b>
+                <span style="margin-left: 10px;"></span>
                 <p>{{timeformat .Post.CreatedAt "2006-01-02 15:04:05"}}</p>
             </div>
             <div class="content">
@@ -45,6 +45,19 @@
                     <p>{{.Post.Content}}</p>
                 </div>
             </div>
+        </div>
+
+        <!-- Add a Comment Section -->
+        <div class="add-comment">
+            <h3>Add a Comment</h3>
+            <form action="/comments" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="post_id" value="{{.Post.ID}}">
+                <textarea name="comment" placeholder="Write your comment here..."></textarea>
+                <div class="form-row">
+                    <input name="file" type="file">
+                    <input type="submit" value="Submit">
+                </div>
+            </form>
         </div>
         
         <!-- Comments Section -->
@@ -57,8 +70,8 @@
                         <div class="header">
                             <img src="{{$parent.AvatarURL}}" width="50px" height="50px">
                             <b>{{$parent.UserName}}</b>
+                            <span style="margin-left: 10px;"></span>
                             <p>{{timeformat $parent.CreatedAt "2006-01-02 15:04:05"}}</p>
-                            <span class="comment-id">{{$parent.CommentID}}</span>
                         </div>
                         <div class="content">
                             {{if $parent.FileURL}}
@@ -83,6 +96,7 @@
                                     <div class="header">
                                         <img src="{{$child.AvatarURL}}" width="40px" height="40px">
                                         <b>{{$child.UserName}}</b>
+                                        <span style="margin-left: 10px;"></span>
                                         <p>{{timeformat $child.CreatedAt "2006-01-02 15:04:05"}}</p>
                                     </div>
                                     <div class="content">
@@ -174,19 +188,6 @@
                     {{end}}
                 {{end}}
             </ul>
-        </div>
-
-        <!-- Add a Comment Section -->
-        <div class="add-comment">
-            <h3>Add a Comment</h3>
-            <form action="/comments" method="POST" enctype="multipart/form-data">
-                <input type="hidden" name="post_id" value="{{.Post.ID}}">
-                <textarea name="comment" placeholder="Write your comment here..."></textarea>
-                <div class="form-row">
-                    <input name="file" type="file">
-                    <input type="submit" value="Submit">
-                </div>
-            </form>
         </div>
     </main>
 

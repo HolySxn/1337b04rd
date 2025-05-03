@@ -13,4 +13,6 @@ func addRoutes(mux *http.ServeMux, boardHandler *handlers.BoardHandler) {
 	mux.HandleFunc("POST /posts", boardHandler.CreatePost)
 	mux.HandleFunc("POST /posts/{post_id}/comments", boardHandler.CreateComment)
 	mux.HandleFunc("POST /comments", boardHandler.CreateComment)
+	mux.HandleFunc("GET /settings", boardHandler.UserSettingsHandler)
+	mux.HandleFunc("POST /user/change-name", boardHandler.ChangeNameHandler)
 }

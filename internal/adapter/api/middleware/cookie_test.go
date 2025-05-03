@@ -20,6 +20,7 @@ var logger = slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level:
 type MockSessionService struct {
 	GetSessionFunc    func(ctx context.Context, sessionID string) (*domain.Session, error)
 	CreateSessionFunc func(ctx context.Context) (string, error)
+	UpdateNameFunc    func(ctx context.Context, newName string) error
 }
 
 func (m *MockSessionService) GetSession(ctx context.Context, sessionID string) (*domain.Session, error) {
@@ -28,6 +29,10 @@ func (m *MockSessionService) GetSession(ctx context.Context, sessionID string) (
 
 func (m *MockSessionService) CreateSession(ctx context.Context) (string, error) {
 	return m.CreateSessionFunc(ctx)
+}
+
+func (m *MockSessionService) UpdateName(ctx context.Context, newName string) error {
+	return m.UpdateNameFunc(ctx, newName)
 }
 
 func GenerateSignedCookie(name, value, secret string) (*http.Cookie, error) {
@@ -53,6 +58,9 @@ func TestSessionMiddleware_ValidSession(t *testing.T) {
 		},
 		CreateSessionFunc: func(ctx context.Context) (string, error) {
 			return "newSessionID", nil
+		},
+		UpdateNameFunc: func(ctx context.Context, newName string) error {
+			return nil
 		},
 	}
 
@@ -92,6 +100,9 @@ func TestSessionMiddleware_InvalidSession(t *testing.T) {
 		CreateSessionFunc: func(ctx context.Context) (string, error) {
 			return "newSessionID", nil
 		},
+		UpdateNameFunc: func(ctx context.Context, newName string) error {
+			return nil
+		},
 	}
 
 	middleware := SessionHandler(logger, mockService, mockSecret)
@@ -129,6 +140,9 @@ func TestSessionMiddleware_NoSessionCookie(t *testing.T) {
 		},
 		CreateSessionFunc: func(ctx context.Context) (string, error) {
 			return "newSessionID", nil
+		},
+		UpdateNameFunc: func(ctx context.Context, newName string) error {
+			return nil
 		},
 	}
 

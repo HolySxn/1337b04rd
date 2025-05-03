@@ -56,4 +56,10 @@ func (h *BoardHandler) CreateComment(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Failed to add comment", http.StatusInternalServerError)
 		return
 	}
+
+	referer := r.Header.Get("Referer")
+	if referer == "" {
+		referer = fmt.Sprintf("/posts/%s", postID)
+	}
+	http.Redirect(w, r, referer, http.StatusSeeOther)
 }

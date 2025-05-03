@@ -71,3 +71,7 @@ func (s *SessionService) GetSession(ctx context.Context, sessionID string) (*dom
 	s.logger.Info("Session retrieved")
 	return session, nil
 }
+
+func (s *SessionService) UpdateName(ctx context.Context, newName string) error {
+	return s.repo.UpdateName(ctx, newName)
+}

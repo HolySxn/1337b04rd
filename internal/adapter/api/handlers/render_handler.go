@@ -29,12 +29,18 @@ func renderTemplate(w http.ResponseWriter, tmpl string, data interface{}) {
 	t, err := t.ParseFiles("web/templates/" + tmpl)
 	if err != nil {
 		slog.Error("Error parsing template", "error", err)
-		http.Error(w, "Error parsing template", http.StatusInternalServerError)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Error parsing template",
+		})
 		return
 	}
 	err = t.Execute(w, data)
 	if err != nil {
-		http.Error(w, "Error executing template", http.StatusInternalServerError)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Error executing template",
+		})
 	}
 }
 
@@ -66,25 +72,7 @@ func (b *BoardHandler) UnarchivedPostsHandler(w http.ResponseWriter, r *http.Req
 		User:  session,
 	}
 
-	tmpl, err := template.ParseFiles("web/templates/catalog.html")
-	if err != nil {
-		b.logger.Debug("Error loading template", "error", err)
-		parseError(w, ErrorPage{
-			Code:    http.StatusInternalServerError,
-			Message: "Error loading template",
-		})
-		return
-	}
-
-	err = tmpl.Execute(w, pageData)
-	if err != nil {
-		b.logger.Debug("Error rendering template", "error", err)
-		parseError(w, ErrorPage{
-			Code:    http.StatusInternalServerError,
-			Message: "Error rendering template",
-		})
-		return
-	}
+	renderTemplate(w, "catalog.html", pageData)
 }
 
 func (b *BoardHandler) PostHandler(w http.ResponseWriter, r *http.Request) {
@@ -161,25 +149,6 @@ func (b *BoardHandler) PostHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	renderTemplate(w, "post.html", pageData)
-	// tmpl, err := template.ParseFiles("web/templates/post.html")
-	// if err != nil {
-	// 	b.logger.Debug("Error loading template", "error", err)
-	// 	parseError(w, ErrorPage{
-	// 		Code:    http.StatusInternalServerError,
-	// 		Message: "Error loading template",
-	// 	})
-	// 	return
-	// }
-
-	// err = tmpl.Execute(w, pageData)
-	// if err != nil {
-	// 	b.logger.Debug("Error rendering template", "error", err)
-	// 	parseError(w, ErrorPage{
-	// 		Code:    http.StatusInternalServerError,
-	// 		Message: "Error rendering template",
-	// 	})
-	// 	return
-	// }
 
 }
 
@@ -209,25 +178,7 @@ func (b *BoardHandler) ArchivedPostsHandler(w http.ResponseWriter, r *http.Reque
 		Posts: posts,
 	}
 
-	tmpl, err := template.ParseFiles("web/templates/archive.html")
-	if err != nil {
-		b.logger.Debug("Error loading template", "error", err)
-		parseError(w, ErrorPage{
-			Code:    http.StatusInternalServerError,
-			Message: "Error loading template",
-		})
-		return
-	}
-
-	err = tmpl.Execute(w, pageData)
-	if err != nil {
-		b.logger.Debug("Error rendering template", "error", err)
-		parseError(w, ErrorPage{
-			Code:    http.StatusInternalServerError,
-			Message: "Error rendering template",
-		})
-		return
-	}
+	renderTemplate(w, "archive.html", pageData)
 }
 
 func (b *BoardHandler) CreatePostHandler(w http.ResponseWriter, r *http.Request) {
@@ -241,12 +192,20 @@ func (b *BoardHandler) CreatePostHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	tmpl, err := template.ParseFiles("web/templates/create-post.html")
+	pageData := PageData{
+		User: session,
+	}
+
+	renderTemplate(w, "create-post.html", pageData)
+}
+
+func (b *BoardHandler) UserSettingsHandler(w http.ResponseWriter, r *http.Request) {
+	session, err := b.SessionService.GetSession(r.Context(), r.Context().Value(middleware.SessionIDKey).(string))
 	if err != nil {
-		b.logger.Debug("Error loading template", "error", err)
+		b.logger.Error("Failed to get session", "error", err)
 		parseError(w, ErrorPage{
 			Code:    http.StatusInternalServerError,
-			Message: "Error loading template",
+			Message: "Failed to get user data",
 		})
 		return
 	}
@@ -255,13 +214,5 @@ func (b *BoardHandler) CreatePostHandler(w http.ResponseWriter, r *http.Request)
 		User: session,
 	}
 
-	err = tmpl.Execute(w, pageData)
-	if err != nil {
-		b.logger.Debug("Error rendering template", "error", err)
-		parseError(w, ErrorPage{
-			Code:    http.StatusInternalServerError,
-			Message: "Error rendering template",
-		})
-		return
-	}
+	renderTemplate(w, "settings.html", pageData)
 }
