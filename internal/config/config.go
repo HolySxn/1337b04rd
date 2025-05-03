@@ -3,10 +3,6 @@ package config
 import "os"
 
 type (
-	S3 struct {
-		// Add fields for S3 configuration if needed
-	}
-
 	Postgres struct {
 		User string
 		Pass string
@@ -17,7 +13,6 @@ type (
 
 	Config struct {
 		Postgres Postgres
-		S3       S3
 		LogLvl   string
 		Port     string
 		Secret   string
