@@ -38,12 +38,34 @@ func (a *Archiver) archiveOldPosts(ctx context.Context) error {
 	now := time.Now()
 
 	for _, p := range posts {
-		if now.Sub(p.CreatedAt) > 10*time.Minute {
-			if err := a.PostRepo.ArchivePost(ctx, p.ID); err != nil {
-				a.Logger.Error("Failed to archive post", "postID", p.ID, "error", err)
+		hasComments, err := a.PostRepo.HasComments(ctx, p.ID)
+		if err != nil {
+			a.Logger.Error("Failed to check comments", "postID", p.ID, "error", err)
+			continue
+		}
+
+		if !hasComments {
+			if now.Sub(p.CreatedAt) > 1*time.Minute {
+				if err := a.PostRepo.ArchivePost(ctx, p.ID); err != nil {
+					a.Logger.Error("Failed to archive post", "postID", p.ID, "error", err)
+					continue
+				}
+				a.Logger.Info("Archived post without comments", "postID", p.ID)
+			}
+		} else {
+			lastCommentTime, err := a.PostRepo.GetLastCommentTime(ctx, p.ID)
+			if err != nil {
+				a.Logger.Error("Failed to get last comment time", "postID", p.ID, "error", err)
 				continue
 			}
-			a.Logger.Info("Archived post", "postID", p.ID)
+
+			if now.Sub(lastCommentTime) > 1*time.Minute {
+				if err := a.PostRepo.ArchivePost(ctx, p.ID); err != nil {
+					a.Logger.Error("Failed to archive post", "postID", p.ID, "error", err)
+					continue
+				}
+				a.Logger.Info("Archived post with comments", "postID", p.ID)
+			}
 		}
 	}
 

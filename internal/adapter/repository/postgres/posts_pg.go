@@ -5,6 +5,7 @@ import (
 	"imgBoard/internal/core/domain"
 	"imgBoard/pkg/postgresql"
 	"log/slog"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -84,4 +85,24 @@ func (r *PostPG) ArchivePost(ctx context.Context, id string) error {
 	}
 
 	return nil
+}
+func (r *PostPG) HasComments(ctx context.Context, postID string) (bool, error) {
+	var count int
+	err := r.db.QueryRow(ctx, `
+		SELECT COUNT(*) FROM comments WHERE post_id = $1
+	`, postID).Scan(&count)
+	if err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}
+func (r *PostPG) GetLastCommentTime(ctx context.Context, postID string) (time.Time, error) {
+	var t time.Time
+	err := r.db.QueryRow(ctx, `
+		SELECT created_at FROM comments
+		WHERE post_id = $1
+		ORDER BY created_at DESC
+		LIMIT 1
+	`, postID).Scan(&t)
+	return t, err
 }
