@@ -2,12 +2,13 @@ package s3storage
 
 import (
 	"errors"
-	"imgBoard/internal/adapter/s3/internal/object"
-	"imgBoard/internal/adapter/s3/internal/utils"
 	"net/http"
 	"path"
 	"strconv"
 	"time"
+
+	"imgBoard/internal/adapter/s3/internal/object"
+	"imgBoard/internal/adapter/s3/internal/utils"
 )
 
 // // ObjectHandler handles requests for object-related operations in a bucket.

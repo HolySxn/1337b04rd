@@ -2,6 +2,13 @@ package main
 
 import (
 	"context"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"sync"
+	"time"
+
 	rickandmorty "imgBoard/internal/adapter/Rick-and-Morty"
 	httpServer "imgBoard/internal/adapter/http"
 	"imgBoard/internal/adapter/http/handlers"
@@ -9,12 +16,6 @@ import (
 	s3storage "imgBoard/internal/adapter/s3"
 	"imgBoard/internal/config"
 	"imgBoard/internal/core/service"
-	"log/slog"
-	"net/http"
-	"os"
-	"os/signal"
-	"sync"
-	"time"
 )
 
 func main() {
@@ -32,7 +33,6 @@ func main() {
 		),
 		config.WithLogger(cfg.LogLvl),
 	)
-
 	if err != nil {
 		slog.Error("Unable to initialize dependencies", "error", err)
 		return
@@ -59,11 +59,11 @@ func main() {
 
 	archiver := &service.Archiver{
 		PostRepo: postRepo,
-		Logger:      deps.Logger,
+		Logger:   deps.Logger,
 	}
 
 	go archiver.Start(ctx)
-	
+
 	run(ctx, cfg, srv)
 }
 

@@ -2,9 +2,10 @@ package service
 
 import (
 	"context"
+	"log/slog"
+
 	"imgBoard/internal/core/domain"
 	"imgBoard/internal/port"
-	"log/slog"
 )
 
 type SessionService struct {
@@ -22,7 +23,8 @@ func NewSessionService(
 	logger *slog.Logger,
 	s port.SessionRepo,
 	rickandmorty port.RickAndMortyService,
-	characterPicker CharacterPicker) *SessionService {
+	characterPicker CharacterPicker,
+) *SessionService {
 	return &SessionService{
 		repo:            s,
 		logger:          logger,
@@ -44,7 +46,7 @@ func (s *SessionService) CreateSession(ctx context.Context) (string, error) {
 	s.logger.Debug("Creating new session")
 
 	session := domain.Session{
-		Name:     character.Name,
+		Name:      character.Name,
 		AvatarURL: character.Avatar,
 	}
 

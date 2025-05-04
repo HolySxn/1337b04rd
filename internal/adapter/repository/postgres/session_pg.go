@@ -2,9 +2,10 @@ package pgAdapter
 
 import (
 	"context"
+	"log/slog"
+
 	"imgBoard/internal/core/domain"
 	"imgBoard/pkg/postgresql"
-	"log/slog"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -55,7 +56,6 @@ func (r *SessionPG) AddSession(ctx context.Context, session domain.Session) (str
 func (r *SessionPG) UpdateName(ctx context.Context, newName string) error {
 	query := "update sessions set name = $1 where id = $2"
 	_, err := r.db.Exec(ctx, query, newName, ctx.Value("session_id").(string))
-
 	if err != nil {
 		return err
 	}

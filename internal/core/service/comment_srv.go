@@ -2,9 +2,10 @@ package service
 
 import (
 	"context"
+	"log/slog"
+
 	"imgBoard/internal/core/domain"
 	"imgBoard/internal/port"
-	"log/slog"
 )
 
 type CommentService struct {

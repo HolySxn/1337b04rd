@@ -6,16 +6,19 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
-	"imgBoard/internal/core/domain"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"testing"
+
+	"imgBoard/internal/core/domain"
 )
 
-var mockSecret = "0e985a83d841abf05712eaf3f2c837924eecdf9242969bf65987d6886d01ae8c"
-var logger = slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelError}))
+var (
+	mockSecret = "0e985a83d841abf05712eaf3f2c837924eecdf9242969bf65987d6886d01ae8c"
+	logger     = slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelError}))
+)
 
 type MockSessionService struct {
 	GetSessionFunc    func(ctx context.Context, sessionID string) (*domain.Session, error)

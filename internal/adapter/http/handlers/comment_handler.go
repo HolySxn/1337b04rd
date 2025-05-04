@@ -2,11 +2,12 @@ package handlers
 
 import (
 	"fmt"
-	"imgBoard/internal/core/domain"
 	"io"
 	"log/slog"
 	"net/http"
 	"path"
+
+	"imgBoard/internal/core/domain"
 )
 
 func (h *BoardHandler) CreateComment(w http.ResponseWriter, r *http.Request) {

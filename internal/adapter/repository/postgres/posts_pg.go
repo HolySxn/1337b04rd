@@ -2,10 +2,11 @@ package pgAdapter
 
 import (
 	"context"
-	"imgBoard/internal/core/domain"
-	"imgBoard/pkg/postgresql"
 	"log/slog"
 	"time"
+
+	"imgBoard/internal/core/domain"
+	"imgBoard/pkg/postgresql"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -86,6 +87,7 @@ func (r *PostPG) ArchivePost(ctx context.Context, id string) error {
 
 	return nil
 }
+
 func (r *PostPG) HasComments(ctx context.Context, postID string) (bool, error) {
 	var count int
 	err := r.db.QueryRow(ctx, `
@@ -96,6 +98,7 @@ func (r *PostPG) HasComments(ctx context.Context, postID string) (bool, error) {
 	}
 	return count > 0, nil
 }
+
 func (r *PostPG) GetLastCommentTime(ctx context.Context, postID string) (time.Time, error) {
 	var t time.Time
 	err := r.db.QueryRow(ctx, `

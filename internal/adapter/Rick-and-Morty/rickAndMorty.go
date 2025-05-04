@@ -5,9 +5,10 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
-	"imgBoard/internal/core/domain"
 	"log/slog"
 	"net/http"
+
+	"imgBoard/internal/core/domain"
 )
 
 type Character struct {

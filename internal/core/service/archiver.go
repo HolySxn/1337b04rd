@@ -10,7 +10,7 @@ import (
 
 type Archiver struct {
 	PostRepo port.PostRepo
-	Logger      *slog.Logger
+	Logger   *slog.Logger
 }
 
 func (a *Archiver) Start(ctx context.Context) {
@@ -71,4 +71,3 @@ func (a *Archiver) archiveOldPosts(ctx context.Context) error {
 
 	return nil
 }
-

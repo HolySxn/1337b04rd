@@ -2,10 +2,11 @@ package bucket
 
 import (
 	"errors"
-	"imgBoard/internal/adapter/s3/internal/utils"
 	"os"
 	"path"
 	"time"
+
+	"imgBoard/internal/adapter/s3/internal/utils"
 )
 
 var (
