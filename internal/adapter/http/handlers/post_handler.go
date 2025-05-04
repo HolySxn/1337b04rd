@@ -11,25 +11,37 @@ func (b *BoardHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 	err := r.ParseMultipartForm(10 << 20)
 	if err != nil {
 		b.logger.Error("Error parsing form", slog.Any("error", err))
-		http.Error(w, "Error parsing form", http.StatusBadRequest)
+		parseError(w, ErrorPage{
+			Code:    http.StatusBadRequest,
+			Message: "Error parsing form",
+		})
 		return
 	}
 
 	title := r.FormValue("subject")
 	if title == "" {
-		http.Error(w, "Subject is required", http.StatusBadRequest)
+		parseError(w, ErrorPage{
+			Code:    http.StatusBadRequest,
+			Message: "Subject is required",
+		})
 		return
 	}
 
 	content := r.FormValue("comment")
 	if content == "" {
-		http.Error(w, "Comment is required", http.StatusBadRequest)
+		parseError(w, ErrorPage{
+			Code:    http.StatusBadRequest,
+			Message: "Comment is required",
+		})
 		return
 	}
 
 	file, fileHeader, err := r.FormFile("file")
 	if err != nil && err != http.ErrMissingFile {
-		http.Error(w, "File upload failed", http.StatusBadRequest)
+		parseError(w, ErrorPage{
+			Code:    http.StatusBadRequest,
+			Message: "File upload failed",
+		})
 		return
 	}
 	if file != nil {
@@ -41,15 +53,29 @@ func (b *BoardHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 	if fileHeader != nil {
 		buf, err = io.ReadAll(file)
 		if err != nil {
-			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			parseError(w, ErrorPage{
+				Code:    http.StatusInternalServerError,
+				Message: "Internal Server Error",
+			})
+			return
 		}
 
 		fileType = path.Ext(fileHeader.Filename)
+		if fileType != ".jpeg" && fileType != ".jpg" && fileType != ".gif" && fileType != ".png" {
+			parseError(w, ErrorPage{
+				Code:    http.StatusBadRequest,
+				Message: "Unsupported file type",
+			})
+			return
+		}
 	}
 
 	_, err = b.PostService.AddPost(r.Context(), title, content, buf, fileType)
 	if err != nil {
-		http.Error(w, "Failed add post", http.StatusInternalServerError)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Failed to add post",
+		})
 		return
 	}
 

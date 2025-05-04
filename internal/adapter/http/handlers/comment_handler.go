@@ -14,7 +14,10 @@ func (h *BoardHandler) CreateComment(w http.ResponseWriter, r *http.Request) {
 	err := r.ParseMultipartForm(10 << 20)
 	if err != nil {
 		h.logger.Error("Error parsing form", slog.Any("error", err))
-		http.Error(w, "Error parsing form", http.StatusBadRequest)
+		parseError(w, ErrorPage{
+			Code:    http.StatusBadRequest,
+			Message: "Error parsing form",
+		})
 		return
 	}
 
@@ -24,7 +27,10 @@ func (h *BoardHandler) CreateComment(w http.ResponseWriter, r *http.Request) {
 	content := r.FormValue("comment")
 	file, fileHeader, err := r.FormFile("file")
 	if err != nil && err != http.ErrMissingFile {
-		http.Error(w, "File upload failed", http.StatusBadRequest)
+		parseError(w, ErrorPage{
+			Code:    http.StatusBadRequest,
+			Message: "File upload failed",
+		})
 		return
 	}
 
@@ -36,11 +42,21 @@ func (h *BoardHandler) CreateComment(w http.ResponseWriter, r *http.Request) {
 	if fileHeader != nil {
 		buf, err = io.ReadAll(file)
 		if err != nil {
-			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			parseError(w, ErrorPage{
+				Code:    http.StatusInternalServerError,
+				Message: "Internal Server Error",
+			})
 			return
 		}
 
 		fileType = path.Ext(fileHeader.Filename)
+		if fileType != ".jpeg" && fileType != ".jpg" && fileType != ".gif" && fileType != ".png" {
+			parseError(w, ErrorPage{
+				Code:    http.StatusBadRequest,
+				Message: "Unsupported file type",
+			})
+			return
+		}
 	}
 
 	comment := domain.AddCommentRequest{
@@ -54,7 +70,10 @@ func (h *BoardHandler) CreateComment(w http.ResponseWriter, r *http.Request) {
 	err = h.CommentService.AddComment(r.Context(), comment)
 	if err != nil {
 		h.logger.Error("Failed to add comment", slog.Any("error", err))
-		http.Error(w, "Failed to add comment", http.StatusInternalServerError)
+		parseError(w, ErrorPage{
+			Code:    http.StatusInternalServerError,
+			Message: "Failed to add comment",
+		})
 		return
 	}
 
