@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>1337b04rd</title>
+    <title>1337b04rd | Archive</title>
     <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-    <!-- Top Navigation Bar with User Info -->
+    <!-- Top Navigation Bar -->
     <div class="top-navbar">
         <div class="site-brand">
             <a href="/posts" style="color: white; text-decoration: none;">1337b04rd</a>
@@ -27,20 +27,32 @@
             {{end}}
         </div>
     </div>
-<header>
-    <h1>1337b04rd</h1>
-    <h1>Archive</h1>
 
-    <nav>
-        <!-- Navigation links -->
-        [<a href="/posts">Catalog</a>] |
-        [<a href="/posts/create">Create Post</a>]
-    </nav>
-</header>
-<main>
-    <section class="post-grid" id="postGrid">
-        <!-- Posts will be dynamically inserted here -->
-    </section>
-</main>
+    <!-- Header Section -->
+    <header>
+        <h1>1337b04rd</h1>
+        <h1>Archive</h1>
+        <nav>
+            <!-- Navigation links -->
+            [<a href="/posts">Catalog</a>] |
+            [<a href="/posts/create">Create Post</a>]
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <section class="posts">
+            <ul class="list">
+                {{range .Posts}}
+                <li class="post">
+                    <a href="/posts/archive/{{.ID}}">
+                        <img src="{{.FileURL}}">
+                        <h2>{{.Title}}</h2>
+                    </a>
+                </li>
+                {{end}}
+            </ul>
+            <!-- Posts will be dynamically inserted here -->
+    </main>
 </body>
 </html>

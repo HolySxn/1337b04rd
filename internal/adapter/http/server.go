@@ -1,10 +1,11 @@
 package httpServer
 
 import (
-	"imgBoard/internal/adapter/http/handlers"
-	"imgBoard/internal/adapter/http/middleware"
 	"log/slog"
 	"net/http"
+
+	"imgBoard/internal/adapter/http/handlers"
+	"imgBoard/internal/adapter/http/middleware"
 )
 
 func NewServer(

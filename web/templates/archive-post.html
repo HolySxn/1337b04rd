@@ -1,19 +1,18 @@
-<!-- templates/archive-post.html -->
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{.Post.Title}} (Archived)</title>
     <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-    <!-- Top Navigation Bar with User Info -->
     <div class="top-navbar">
         <div class="site-brand">
             <a href="/posts" style="color: white; text-decoration: none;">1337b04rd</a>
         </div>
         
         <div class="user-info">
-            <!-- If user is logged in -->
             {{if .User}}
                 <img src="{{.User.AvatarURL}}" alt="User Avatar" class="user-avatar">
                 <span class="user-name">{{.User.Name}}</span>
@@ -26,30 +25,114 @@
             {{end}}
         </div>
     </div>
-<a href="/archive">Back to Archive</a>
-<h1>{{.Post.Title}} (Archived)</h1>
-<p>{{.Post.Content}}</p>
-{{if .Post.ImageURL}}
-<img src="{{.Post.ImageURL}}" alt="Post Image">
-{{end}}
-<p>Post ID: {{.Post.ID}}</p>
-<h2>Comments</h2>
-<div class="comments">
-    {{range .Comments}}
-    <div class="comment">
-        <img class="avatar" src="{{.AvatarURL}}" alt="User Avatar">
-        <div class="comment-content">
-            <p><strong>Comment ID:</strong> {{.ID}}</p>
-            {{if .ReplyToID}}
-            <p><em>Reply to ID: {{.ReplyToID}}</em></p>
-            {{end}}
-            <p>{{.Content}}</p>
+    <header>
+        <h1>{{.Post.Title}} (Archived)</h1>
+    </header>
+    <main>
+        <!-- Main Post -->
+        <div class="post">
+            <div class="header">
+                <img src="{{.Post.AvatarURL}}" alt="no pic" width="50px" height="50px">
+                <b>{{.Post.UserName}}</b>
+                <span style="margin-left: 10px;"></span>
+                <p>{{timeformat .Post.CreatedAt "2006-01-02 15:04:05"}}</p>
+            </div>
+            <div class="content">
+                <div class="image-container">
+                    {{if .Post.FileURL}}
+                    <img src="{{.Post.FileURL}}" alt="Post Image">
+                    {{end}}
+                </div>
+                <div class="text-container">
+                    <p>{{.Post.Content}}</p>
+                </div>
+            </div>
         </div>
-    </div>
-    {{else}}
-    <p>No comments available.</p>
-    {{end}}
-</div>
-<!-- Comment form is omitted since adding new comments is not allowed -->
+        
+        <!-- Comments Section -->
+        <div class="comments">
+            <h2>Comments</h2>
+            <ul class="comment-list">
+                {{range $parent := .Comments}}
+                    {{if eq (derefString $parent.ParentID) ""}}
+                    <li class="comment parent-comment">
+                        <div class="header">
+                            <img src="{{$parent.AvatarURL}}" width="50px" height="50px">
+                            <b>{{$parent.UserName}}</b>
+                            <span style="margin-left: 10px;"></span>
+                            <p>{{timeformat $parent.CreatedAt "2006-01-02 15:04:05"}}</p>
+                            <span class="comment-id">{{$parent.CommentID}}</span>
+                        </div>
+                        <div class="content">
+                            {{if $parent.FileURL}}
+                            <a href="{{$parent.FileURL}}">
+                                <img src="{{$parent.FileURL}}" alt="comment image">
+                            </a>
+                            {{end}}
+                            <div class="text">
+                                {{$parent.Content}}
+                            </div>
+                        </div>
+                        
+                        <!-- Child comments -->
+                        <ul class="child-comments">
+                            {{range $child := $.Comments}}
+                                {{if eq (derefString $child.ParentID) $parent.CommentID}}
+                                <li class="comment child-comment" style="margin-left: 20px;">
+                                    <div class="header">
+                                        <img src="{{$child.AvatarURL}}" width="40px" height="40px">
+                                        <b>{{$child.UserName}}</b>
+                                        <span style="margin-left: 10px;"></span>
+                                        <p>{{timeformat $child.CreatedAt "2006-01-02 15:04:05"}}</p>
+                                    </div>
+                                    <div class="content">
+                                        {{if $child.FileURL}}
+                                        <a href="{{$child.FileURL}}">
+                                            <img src="{{$child.FileURL}}" alt="comment image">
+                                        </a>
+                                        {{end}}
+                                        <div class="text">
+                                            {{$child.Content}}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Nested child comments (replies to this child) -->
+                                    <ul class="child-comments">
+                                        {{range $nestedChild := $.Comments}}
+                                            {{if eq (derefString $nestedChild.ParentID) $child.CommentID}}
+                                            <li class="comment child-comment" style="margin-left: 40px;">
+                                                <div class="header">
+                                                    <img src="{{$nestedChild.AvatarURL}}" width="40px" height="40px">
+                                                    <b>{{$nestedChild.UserName}}</b>
+                                                    <span style="margin-left: 10px;"></span>
+                                                    <p>{{timeformat $nestedChild.CreatedAt "2006-01-02 15:04:05"}}</p>
+                                                </div>
+                                                <div class="content">
+                                                    {{if $nestedChild.FileURL}}
+                                                    <a href="{{$nestedChild.FileURL}}">
+                                                        <img src="{{$nestedChild.FileURL}}" alt="comment image">
+                                                    </a>
+                                                    {{end}}
+                                                    <div class="text">
+                                                        {{$nestedChild.Content}}
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            {{end}}
+                                        {{end}}
+                                    </ul>
+                                </li>
+                                {{end}}
+                            {{end}}
+                        </ul>
+                    </li>
+                    {{end}}
+                {{end}}
+            </ul>
+            {{if not .Comments}}
+            <p>No comments available.</p>
+            {{end}}
+        </div>
+    </main>
 </body>
 </html>

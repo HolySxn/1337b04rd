@@ -2,6 +2,8 @@ package port
 
 import (
 	"context"
+	"time"
+
 	"imgBoard/internal/core/domain"
 )
 
@@ -13,7 +15,9 @@ type PostRepo interface {
 
 	AddPost(ctx context.Context, post domain.Post) (string, error)
 
-	ArchivePost(ctx context.Context, id int) error
+	ArchivePost(ctx context.Context, id string) error
+	HasComments(ctx context.Context, postID string) (bool, error)
+	GetLastCommentTime(ctx context.Context, postID string) (time.Time, error)
 }
 
 type PostService interface {

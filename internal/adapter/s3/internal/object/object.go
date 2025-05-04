@@ -2,10 +2,11 @@ package object
 
 import (
 	"errors"
-	"imgBoard/internal/adapter/s3/internal/utils"
 	"io"
 	"os"
 	"path"
+
+	"imgBoard/internal/adapter/s3/internal/utils"
 )
 
 var (

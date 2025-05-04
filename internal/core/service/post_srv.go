@@ -2,21 +2,22 @@ package service
 
 import (
 	"context"
+	"log/slog"
+
 	"imgBoard/internal/core/domain"
 	"imgBoard/internal/port"
-	"log/slog"
 )
 
 type PostService struct {
-	repo   port.PostRepo
-	logger *slog.Logger
+	repo    port.PostRepo
+	logger  *slog.Logger
 	storage port.Storage
 }
 
 func NewPostService(logger *slog.Logger, repo port.PostRepo, storage port.Storage) *PostService {
 	return &PostService{
-		repo:   repo,
-		logger: logger,
+		repo:    repo,
+		logger:  logger,
 		storage: storage,
 	}
 }
@@ -35,9 +36,9 @@ func (s *PostService) AddPost(ctx context.Context, title, content string, fileDa
 	}
 
 	post := domain.Post{
-		Title: title,
-		Content: content,
-		FileURL: filePath,
+		Title:     title,
+		Content:   content,
+		FileURL:   filePath,
 		SessionID: ctx.Value("session_id").(string),
 	}
 
@@ -99,4 +100,3 @@ func (s *PostService) GetPost(ctx context.Context, id string) (*domain.Post, err
 	s.logger.Info("Post retrieved", "post_id", id)
 	return post, nil
 }
-

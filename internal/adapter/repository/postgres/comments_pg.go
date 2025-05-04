@@ -2,9 +2,10 @@ package pgAdapter
 
 import (
 	"context"
+	"log/slog"
+
 	"imgBoard/internal/core/domain"
 	"imgBoard/pkg/postgresql"
-	"log/slog"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )

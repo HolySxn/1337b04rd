@@ -1,11 +1,12 @@
 package handlers
 
 import (
-	"imgBoard/internal/core/domain"
-	"imgBoard/internal/port"
 	"log/slog"
 	"net/http"
 	"text/template"
+
+	"imgBoard/internal/core/domain"
+	"imgBoard/internal/port"
 )
 
 type BoardHandler struct {
@@ -61,7 +62,8 @@ func NewBoardHandler(
 	logger *slog.Logger,
 	sessionService port.SessionService,
 	postService port.PostService,
-	commentService port.CommentService) *BoardHandler {
+	commentService port.CommentService,
+) *BoardHandler {
 	return &BoardHandler{
 		logger:         logger,
 		SessionService: sessionService,

@@ -1,9 +1,10 @@
 package s3storage
 
 import (
+	"log/slog"
+
 	"imgBoard/internal/adapter/s3/internal/bucket"
 	"imgBoard/internal/adapter/s3/internal/utils"
-	"log/slog"
 )
 
 type S3Storage struct {

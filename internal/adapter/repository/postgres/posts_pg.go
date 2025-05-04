@@ -2,9 +2,11 @@ package pgAdapter
 
 import (
 	"context"
+	"log/slog"
+	"time"
+
 	"imgBoard/internal/core/domain"
 	"imgBoard/pkg/postgresql"
-	"log/slog"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -73,7 +75,7 @@ func (r *PostPG) AddPost(ctx context.Context, post domain.Post) (string, error) 
 	return id, nil
 }
 
-func (r *PostPG) ArchivePost(ctx context.Context, id int) error {
+func (r *PostPG) ArchivePost(ctx context.Context, id string) error {
 	r.logger.Debug("Archiving post in database", "post_id", id)
 
 	query := "UPDATE posts SET archived = true WHERE id = $1"
@@ -84,4 +86,26 @@ func (r *PostPG) ArchivePost(ctx context.Context, id int) error {
 	}
 
 	return nil
+}
+
+func (r *PostPG) HasComments(ctx context.Context, postID string) (bool, error) {
+	var count int
+	err := r.db.QueryRow(ctx, `
+		SELECT COUNT(*) FROM comments WHERE post_id = $1
+	`, postID).Scan(&count)
+	if err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}
+
+func (r *PostPG) GetLastCommentTime(ctx context.Context, postID string) (time.Time, error) {
+	var t time.Time
+	err := r.db.QueryRow(ctx, `
+		SELECT created_at FROM comments
+		WHERE post_id = $1
+		ORDER BY created_at DESC
+		LIMIT 1
+	`, postID).Scan(&t)
+	return t, err
 }
