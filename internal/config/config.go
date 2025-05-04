@@ -30,7 +30,6 @@ func GetConfig() *Config {
 	cfg.LogLvl = getEnv("LOG_LVL", "dev")
 	cfg.Port = getEnv("PORT", "8080")
 	cfg.Secret = getEnv("SECRET_KEY", "default_secret_key")
-	// Add S3 configuration if needed
 
 	return cfg
 }
