@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"flag"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -18,10 +20,36 @@ import (
 	"imgBoard/internal/core/service"
 )
 
-func main() {
-	ctx := context.Background()
+func printHelp() {
+	msg := `hacker board
 
+Usage:
+  1337b04rd [--port <N>]  
+  1337b04rd --help
+
+Options:
+  --help       Show this screen.
+  --port N     Port number.`
+
+	fmt.Println(msg)
+	os.Exit(0)
+}
+
+func main() {
+	port := flag.String("port", "", "Port number to run the server on")
+	help := flag.Bool("help", false, "Display help information")
+	flag.Parse()
+
+	if *help {
+		printHelp()
+	}
+
+	ctx := context.Background()
 	cfg := config.GetConfig()
+	if *port != "" {
+		cfg.Port = *port
+	}
+
 	deps, err := config.NewDependencies(
 		ctx,
 		config.WithPosgres(
