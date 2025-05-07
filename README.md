@@ -1,7 +1,3 @@
-Here's a comprehensive `README.md` file tailored to the project description you provided:
-
----
-
 # 1337b04rd 🧵
 
 A minimalist, anonymous imageboard built for hackers, by hackers — no registration, just pure chaos and ASCII art vibes, powered by Go, PostgreSQL, S3, and a sprinkle of old-school charm.
